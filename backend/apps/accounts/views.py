@@ -35,6 +35,21 @@ from apps.accounts.serializers import (
 logger = logging.getLogger(__name__)
 
 
+def _google_only_blocked_response():
+    """Returns 403 when Google-only auth is active (FEATURE_GOOGLE_ONLY_AUTH + configured Client ID)."""
+    google_only = bool(getattr(settings, "FEATURE_GOOGLE_ONLY_AUTH", True))
+    client_id = (getattr(settings, "GOOGLE_OAUTH_CLIENT_ID", "") or "").strip()
+    if google_only and client_id:
+        return Response(
+            {
+                "code": "google_only_auth",
+                "detail": _("El acceso a UniEXAMínate es exclusivo con tu cuenta de Google / Gmail."),
+            },
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return None
+
+
 def _set_auth_cookies(response, access_token=None, refresh_token=None):
     """Attach JWT access and refresh HttpOnly cookies using project SimpleJWT settings."""
     cookie_kwargs = {
@@ -89,6 +104,9 @@ class RegisterView(APIView):
     throttle_scope = "auth_register"
 
     def post(self, request, *args, **kwargs):
+        blocked = _google_only_blocked_response()
+        if blocked is not None:
+            return blocked
         verification_enabled = getattr(settings, "FEATURE_EMAIL_VERIFICATION", False)
 
         # Extract IP and Email for logging
@@ -291,6 +309,9 @@ class PasswordChangeView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
+        blocked = _google_only_blocked_response()
+        if blocked is not None:
+            return blocked
         serializer = PasswordChangeSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         serializer.save(request.user)
@@ -303,6 +324,9 @@ class PasswordVerifyView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
+        blocked = _google_only_blocked_response()
+        if blocked is not None:
+            return blocked
         serializer = PasswordVerifySerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         current_password = serializer.validated_data["current_password"]
@@ -360,6 +384,9 @@ class LoginView(TokenObtainPairView):
     throttle_scope = "auth_login"
 
     def post(self, request, *args, **kwargs):
+        blocked = _google_only_blocked_response()
+        if blocked is not None:
+            return blocked
         response = super().post(request, *args, **kwargs)
         if response.status_code == 200:
             access_token = response.data.get("access")
@@ -423,6 +450,9 @@ class PasswordResetRequestView(APIView):
     throttle_scope = "password_reset"
 
     def post(self, request, *args, **kwargs):
+        blocked = _google_only_blocked_response()
+        if blocked is not None:
+            return blocked
         serializer = PasswordResetRequestSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data.get("email") # the validate_email method returns the user obj or None
@@ -450,6 +480,9 @@ class PasswordResetConfirmView(APIView):
     throttle_scope = "password_reset"
 
     def post(self, request, *args, **kwargs):
+        blocked = _google_only_blocked_response()
+        if blocked is not None:
+            return blocked
         serializer = PasswordResetConfirmSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         serializer.save()

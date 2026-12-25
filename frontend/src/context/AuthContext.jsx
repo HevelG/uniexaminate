@@ -158,9 +158,13 @@ export const AuthProvider = ({ children }) => {
         }
     }, []);
 
-    const loginWithGoogle = React.useCallback(async (credential) => {
+    const loginWithGoogle = React.useCallback(async (credential, options = {}) => {
         try {
-            const response = await api.post('/auth/google/', { credential });
+            const payload = {
+                credential,
+                accept_terms: Boolean(options?.acceptTerms),
+            };
+            const response = await api.post('/auth/google/', payload);
             const data = response.data;
 
             // Normalize user data to ensure profile_image and phone exist
@@ -176,8 +180,13 @@ export const AuthProvider = ({ children }) => {
             return normalizedUser;
         } catch (error) {
             console.error('[Auth] loginWithGoogle error:', error);
-            const errorMessage = error.response?.data?.detail || error.response?.data?.message || 'Error al iniciar sesión con Google.';
-            throw new Error(errorMessage);
+            const errorMessage =
+                error.response?.data?.detail ||
+                error.response?.data?.message ||
+                'Error al iniciar sesión con Google.';
+            const wrapped = new Error(errorMessage);
+            wrapped.code = error.response?.data?.code || '';
+            throw wrapped;
         }
     }, []);
 

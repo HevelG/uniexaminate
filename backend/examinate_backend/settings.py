@@ -69,6 +69,7 @@ IS_PRODUCTION = ENVIRONMENT in {"production", "staging"}
 
 # Feature flags y listas de acceso iniciales
 FEATURE_EMAIL_VERIFICATION = env_bool("FEATURE_EMAIL_VERIFICATION", False)
+FEATURE_GOOGLE_ONLY_AUTH = env_bool("FEATURE_GOOGLE_ONLY_AUTH", True)
 REGISTRATION_WHITELIST = {
     email.strip().lower()
     for email in env_list("REGISTRATION_WHITELIST", [])

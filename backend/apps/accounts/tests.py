@@ -1087,5 +1087,68 @@ class HealthCheckAndSpanishMessagesTests(APITestCase):
         self.assertEqual(len(me_after["pending_route_slots"]), 2)
         self.assertEqual(UserRouteAccess.objects.filter(user=vip_user).count(), 3)
 
+    @override_settings(
+        GOOGLE_OAUTH_CLIENT_ID="test-google-client-id",
+        FEATURE_GOOGLE_ONLY_AUTH=True,
+        VIP_EMAILS_WHITELIST={"vip_google@gmail.com"},
+    )
+    @patch("apps.accounts.views_google.id_token.verify_oauth2_token")
+    def test_google_only_auth_creates_vip_user_with_three_passes_and_blocks_password_auth(self, mock_verify):
+        from apps.consents.models import ConsentRecord
+        from apps.payments.models import UserRouteAccess
+
+        # 1. Classic email/password register & login are blocked when Google-only is active
+        reg_blocked = self.client.post(reverse("api_v1:auth-register"), {"email": "x@gmail.com"}, format="json")
+        self.assertEqual(reg_blocked.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(reg_blocked.json()["code"], "google_only_auth")
+
+        login_blocked = self.client.post(
+            reverse("api_v1:auth-login"),
+            {"email": "x@gmail.com", "password": "StrongPassword123!"},
+            format="json",
+        )
+        self.assertEqual(login_blocked.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(login_blocked.json()["code"], "google_only_auth")
+
+        mock_verify.return_value = {
+            "email": "VIP_Google@gmail.com",
+            "email_verified": True,
+            "given_name": "Socio",
+            "family_name": "Gmail",
+        }
+
+        # 2. First Google sign-in without terms asks cleanly for terms_required
+        google_url = reverse("api_v1:auth-google-login")
+        no_terms = self.client.post(google_url, {"credential": "fake-google-jwt"}, format="json")
+        self.assertEqual(no_terms.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(no_terms.json()["code"], "terms_required")
+
+        # 3. Accepting terms creates verified user with unusable password, consent & 3 VIP route passes
+        ok_res = self.client.post(
+            google_url,
+            {"credential": "fake-google-jwt", "accept_terms": True},
+            format="json",
+        )
+        self.assertEqual(ok_res.status_code, status.HTTP_200_OK)
+        payload = ok_res.json()
+        self.assertTrue(payload["is_new_user"])
+        self.assertTrue(payload["user"]["is_professor"])
+        self.assertTrue(payload["user"]["is_paid"])
+        self.assertTrue(payload["user"]["has_full_catalog_access"])
+        self.assertFalse(payload["user"]["has_usable_password"])
+        self.assertEqual(len(payload["user"]["pending_route_slots"]), 3)
+
+        created_user = User.objects.get(email="vip_google@gmail.com")
+        self.assertFalse(created_user.has_usable_password())
+        self.assertTrue(created_user.is_verified)
+        self.assertEqual(UserRouteAccess.objects.filter(user=created_user).count(), 3)
+        self.assertTrue(ConsentRecord.objects.filter(user=created_user).exists())
+
+        # 4. Subsequent Google sign-in works in 1 click without resending accept_terms
+        re_login = self.client.post(google_url, {"credential": "fake-google-jwt"}, format="json")
+        self.assertEqual(re_login.status_code, status.HTTP_200_OK)
+        self.assertFalse(re_login.json()["is_new_user"])
+        self.assertEqual(UserRouteAccess.objects.filter(user=created_user).count(), 3)
+
 
 

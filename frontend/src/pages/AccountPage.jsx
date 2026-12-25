@@ -509,6 +509,7 @@ const AccountPage = () => {
                     </div>
                 </form>
 
+                {user?.has_usable_password === true && (
                 <div
                     data-proximity-glow
                     data-proximity-radius="220"
@@ -631,6 +632,7 @@ const AccountPage = () => {
                         </form>
                     )}
                 </div>
+                )}
 
                 <div className="account-divider"></div>
 

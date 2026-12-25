@@ -46,6 +46,7 @@ class UserPublicSerializer(serializers.ModelSerializer):
     active_subscription = serializers.SerializerMethodField()
     unlocked_routes = serializers.SerializerMethodField()
     pending_route_slots = serializers.SerializerMethodField()
+    has_usable_password = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -70,9 +71,13 @@ class UserPublicSerializer(serializers.ModelSerializer):
             "active_subscription",
             "unlocked_routes",
             "pending_route_slots",
+            "has_usable_password",
             "is_superuser",
             "is_staff",
         )
+
+    def get_has_usable_password(self, obj):
+        return bool(obj and obj.has_usable_password())
 
     def get_id(self, obj):
         return obj.public_id or str(obj.id)
