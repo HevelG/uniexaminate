@@ -13,10 +13,6 @@ import GlowCard from '../components/GlowCard';
 import RouteSelectorCard from '../components/RouteSelectorCard';
 import SimulatorSuiteHeader from '../components/SimulatorSuiteHeader';
 import lazyWithRetry from '../utils/lazyWithRetry';
-import {
-    buildPrototypeExamSession,
-    mergeDatabaseSessionWithFallback,
-} from '../data/pilotQuestionBank';
 
 const CustomExamModal = lazyWithRetry(() => import('../components/CustomExamModal'), 'custom-exam-modal');
 const ExamPlayerModal = lazyWithRetry(() => import('../components/ExamPlayerModal'), 'exam-player-modal');
@@ -826,14 +822,32 @@ const SubjectDropdown = ({
         setLastExamLaunchParams(launchParams);
 
         if (!isAuthenticated) {
-            setActiveExamSession(buildPrototypeExamSession(launchParams));
+            setPendingAction({
+                area: resolveRouteDisplayLabel(
+                    launchParams.universityId || selectedGuideUniversity,
+                    launchParams.areaId || activeGuideArea.id
+                ),
+                title: launchParams.title || 'Evaluación',
+                category: 'Requiere iniciar sesión',
+                requiredRoute: {
+                    universityId: launchParams.universityId || selectedGuideUniversity,
+                    areaId: launchParams.areaId || activeGuideArea.id,
+                },
+                isPdfLock: false,
+            });
             return;
         }
 
         setIsLaunchingExam(true);
         try {
             const apiSession = await generateExamSession(launchParams);
-            setActiveExamSession(mergeDatabaseSessionWithFallback(apiSession, launchParams));
+            if (!apiSession || !Array.isArray(apiSession.questions) || apiSession.questions.length === 0) {
+                setSavedPendingAttemptNotice(
+                    'Aún no hay reactivos activos en la base de datos para esta selección.'
+                );
+                return;
+            }
+            setActiveExamSession(apiSession);
         } catch (err) {
             const statusCode = err?.response?.status;
             if (statusCode === 401 || statusCode === 403) {
@@ -852,8 +866,10 @@ const SubjectDropdown = ({
                 });
                 return;
             }
-            console.warn('[Simulador] Fallback al banco piloto local tras error al cargar sesión:', err);
-            setActiveExamSession(buildPrototypeExamSession(launchParams));
+            setSavedPendingAttemptNotice(
+                err?.response?.data?.detail ||
+                    'No fue posible cargar la sesión desde el servidor. Verifica la conexión con la base de datos.'
+            );
         } finally {
             setIsLaunchingExam(false);
         }
