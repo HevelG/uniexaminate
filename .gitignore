@@ -39,6 +39,8 @@ USB Pruebate UNAM/
 .env.*.local
 !.env.example
 !.env.production
+winscp_sync.txt
+winscp_sync_raw.txt
 
 # Logs y temporales
 *.log

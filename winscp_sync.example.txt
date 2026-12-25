@@ -1,0 +1,9 @@
+# Plantilla local de sincronizacion WinSCP (NO versionar winscp_sync.txt con contrasena real)
+# 1. Copia este archivo como: winscp_sync.txt
+# 2. Cambia TU_CONTRASENA_SFTP por la contrasena del usuario dh_it7js7 (DreamHost -> SFTP Users & Files)
+option batch abort
+option confirm off
+open sftp://dh_it7js7:TU_CONTRASENA_SFTP@uniexaminate.org/ -hostkey="*"
+synchronize remote ".\frontend\dist" "/home/dh_it7js7/uniexaminate.org/" -delete -filemask="| .dh-diag;.well-known/;.well-known/*"
+close
+exit
