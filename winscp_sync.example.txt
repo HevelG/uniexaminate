@@ -3,7 +3,7 @@
 # 2. Cambia TU_CONTRASENA_SFTP por la contrasena del usuario dh_it7js7 (DreamHost -> SFTP Users & Files)
 option batch abort
 option confirm off
-open sftp://dh_it7js7:TU_CONTRASENA_SFTP@uniexaminate.org/ -hostkey="*"
+open sftp://dh_it7js7:TU_CONTRASENA_SFTP@iad1-shared-b8-01.dreamhost.com/ -hostkey="*"
 synchronize remote ".\frontend\dist" "/home/dh_it7js7/uniexaminate.org/" -delete -filemask="| .dh-diag;.well-known/;.well-known/*"
 close
 exit
