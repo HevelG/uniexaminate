@@ -112,7 +112,12 @@ class RegisterView(APIView):
                 was_successful=True,
             )
 
-            can_auto_login = bool(not verification_enabled and user.is_active and user.is_verified)
+            verification = getattr(serializer, "verification", None)
+            must_verify = bool(verification or not user.is_verified)
+            can_auto_login = bool(not must_verify and user.is_active and user.is_verified)
+            if can_auto_login:
+                from apps.payments.catalog import ensure_vip_route_slots
+                ensure_vip_route_slots(user)
 
             response = {
                 "detail": (
@@ -123,7 +128,6 @@ class RegisterView(APIView):
                 "auto_login": can_auto_login,
                 "user": UserPublicSerializer(user, context={"request": request}).data,
             }
-            verification = getattr(serializer, "verification", None)
             if verification and settings.DEBUG:
                 response["debug_verification_uid"] = str(user.id)
                 response["debug_verification_token"] = verification.token
@@ -132,7 +136,7 @@ class RegisterView(APIView):
                     f"{verification_url}?uid={user.id}&token={verification.token}"
                 )
                 response["debug_frontend_verification_url"] = build_verification_link(user.id, verification.token)
-            if verification and verification_enabled:
+            if verification:
                 if not send_verification_email(user, verification.token):
                     logger.warning(
                         "Verification email failed for user %s; leaving account pending verification", user.email
@@ -270,6 +274,8 @@ class CurrentUserView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, *args, **kwargs):
+        from apps.payments.catalog import ensure_vip_route_slots
+        ensure_vip_route_slots(request.user)
         return Response(UserPublicSerializer(request.user, context={"request": request}).data)
 
     def patch(self, request, *args, **kwargs):
@@ -366,6 +372,8 @@ class LoginView(TokenObtainPairView):
                 User = get_user_model()
                 user_obj = User.objects.filter(email__iexact=email).first()
                 if user_obj:
+                    from apps.payments.catalog import ensure_vip_route_slots
+                    ensure_vip_route_slots(user_obj)
                     ip_addr = request.META.get("REMOTE_ADDR")
                     user_agent = request.META.get("HTTP_USER_AGENT", "")
                     LoginLog.objects.create(

@@ -6,9 +6,13 @@ from rest_framework import permissions
 
 def get_instructor_emails():
     """Returns normalized email whitelist allowed to access instructor views."""
-    collaborators = getattr(settings, "COLLABORATOR_WHITELIST", set())
-    vip_env = os.getenv("VIP_EMAILS_WHITELIST") or ""
-    vip_emails = {email.strip().lower() for email in vip_env.split(",") if email.strip()}
+    collaborators = {str(e).strip().lower() for e in getattr(settings, "COLLABORATOR_WHITELIST", set()) if str(e).strip()}
+    vip_settings = getattr(settings, "VIP_EMAILS_WHITELIST", None)
+    if vip_settings is None:
+        vip_env = os.getenv("VIP_EMAILS_WHITELIST") or ""
+        vip_emails = {email.strip().lower() for email in vip_env.split(",") if email.strip()}
+    else:
+        vip_emails = {str(email).strip().lower() for email in vip_settings if str(email).strip()}
     return collaborators.union(vip_emails)
 
 

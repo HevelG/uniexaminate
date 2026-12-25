@@ -1020,5 +1020,72 @@ class HealthCheckAndSpanishMessagesTests(APITestCase):
         self.assertEqual(bad_reset.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("El enlace de recuperación no es válido", str(bad_reset.json()))
 
+    @override_settings(
+        FEATURE_EMAIL_VERIFICATION=False,
+        VIP_EMAILS_WHITELIST={"vip_socio@example.com"},
+        COLLABORATOR_WHITELIST=set(),
+        PAID_WHITELIST=set(),
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    )
+    def test_vip_whitelist_user_gets_three_access_slots_after_verification_and_login(self):
+        from apps.payments.models import UserRouteAccess
+
+        mail.outbox.clear()
+        reg_res = self.client.post(
+            reverse("api_v1:auth-register"),
+            {
+                "email": "VIP_Socio@example.com",
+                "first_name": "Socio",
+                "last_name": "VIP",
+                "password": "StrongPassword123!",
+                "consents": ["tos:v1"],
+            },
+            format="json",
+        )
+        self.assertEqual(reg_res.status_code, status.HTTP_201_CREATED)
+        self.assertFalse(reg_res.json()["auto_login"])
+        self.assertEqual(len(mail.outbox), 1)
+
+        vip_user = User.objects.get(email="vip_socio@example.com")
+        # Unverified VIP user must NOT receive passes yet
+        self.assertEqual(UserRouteAccess.objects.filter(user=vip_user).count(), 0)
+
+        verif = EmailVerification.objects.get(user=vip_user)
+        confirm_res = self.client.post(
+            reverse("api_v1:auth-confirm-email"),
+            {"uid": str(vip_user.id), "token": verif.token},
+            format="json",
+        )
+        self.assertEqual(confirm_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(UserRouteAccess.objects.filter(user=vip_user).count(), 3)
+
+        login_res = self.client.post(
+            reverse("api_v1:auth-login"),
+            {"email": "vip_socio@example.com", "password": "StrongPassword123!"},
+            format="json",
+        )
+        self.assertEqual(login_res.status_code, status.HTTP_200_OK)
+
+        me_res = self.client.get(reverse("api_v1:auth-me"))
+        self.assertEqual(me_res.status_code, status.HTTP_200_OK)
+        me_data = me_res.json()
+        self.assertTrue(me_data["is_professor"])
+        self.assertTrue(me_data["is_paid"])
+        self.assertTrue(me_data["has_full_catalog_access"])
+        self.assertEqual(len(me_data["pending_route_slots"]), 3)
+        self.assertEqual(UserRouteAccess.objects.filter(user=vip_user).count(), 3)
+
+        # Assigning 1 slot keeps total = 3 (1 assigned + 2 pending, never creates a 4th)
+        assign_res = self.client.post(
+            reverse("payments:payments-route-assign"),
+            {"university_id": "unam", "area_id": "area-1"},
+            format="json",
+        )
+        self.assertEqual(assign_res.status_code, status.HTTP_200_OK)
+        me_after = self.client.get(reverse("api_v1:auth-me")).json()
+        self.assertEqual(len(me_after["unlocked_routes"]), 1)
+        self.assertEqual(len(me_after["pending_route_slots"]), 2)
+        self.assertEqual(UserRouteAccess.objects.filter(user=vip_user).count(), 3)
+
 
 

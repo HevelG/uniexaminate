@@ -109,6 +109,9 @@ class GoogleLoginView(APIView):
         if updates:
             user.save(update_fields=updates)
 
+        from apps.payments.catalog import ensure_vip_route_slots
+        ensure_vip_route_slots(user)
+
         ip_addr = request.META.get("REMOTE_ADDR")
         user_agent = request.META.get("HTTP_USER_AGENT", "")
         LoginLog.objects.create(

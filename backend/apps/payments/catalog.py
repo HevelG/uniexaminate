@@ -1,5 +1,7 @@
+from datetime import timedelta
 from decimal import Decimal
 from django.conf import settings
+from django.db import transaction
 from django.utils import timezone
 
 from apps.exams.permissions import is_teacher_or_vip_user
@@ -239,3 +241,51 @@ def is_guide_folder_unlocked_for_user(user, folder_name: str) -> tuple[bool, tup
         return False, None
     req_uni, req_area = scope
     return is_route_unlocked_for_user(user, req_uni, req_area), scope
+
+
+VIP_DEFAULT_ROUTE_SLOTS = 3
+
+
+def ensure_vip_route_slots(user, required_slots: int = VIP_DEFAULT_ROUTE_SLOTS) -> int:
+    """Grants up to `required_slots` active unassigned route slots for verified VIP_EMAILS_WHITELIST users."""
+    if not user or not getattr(user, "is_authenticated", False):
+        return 0
+    if not getattr(user, "is_active", False) or not getattr(user, "is_verified", False):
+        return 0
+    if getattr(user, "account_status", "active") != "active":
+        return 0
+
+    vip_emails = getattr(settings, "VIP_EMAILS_WHITELIST", set())
+    email_norm = (getattr(user, "email", "") or "").strip().lower()
+    if not email_norm or email_norm not in vip_emails:
+        return 0
+
+    from apps.payments.models import UserRouteAccess
+
+    now = timezone.now()
+    # Check quickly outside a transaction if the user already has enough active slots
+    active_count = UserRouteAccess.objects.filter(user=user, expires_at__gt=now).count()
+    if active_count >= required_slots:
+        return 0
+
+    created = 0
+    with transaction.atomic():
+        active_qs = UserRouteAccess.objects.select_for_update().filter(user=user, expires_at__gt=now)
+        active_slots = list(active_qs)
+        missing = max(0, int(required_slots) - len(active_slots))
+        if missing <= 0:
+            return 0
+        has_primary = any(slot.is_primary for slot in active_slots)
+        expires_at = now + timedelta(days=3650)
+        for idx in range(missing):
+            UserRouteAccess.objects.create(
+                user=user,
+                university_id="",
+                area_id="",
+                plan_code="anual-399",
+                is_primary=(not has_primary and idx == 0),
+                starts_at=now,
+                expires_at=expires_at,
+            )
+            created += 1
+    return created

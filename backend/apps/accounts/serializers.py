@@ -102,8 +102,12 @@ class UserPublicSerializer(serializers.ModelSerializer):
         if not obj or not obj.email:
             return False
         from django.conf import settings as django_settings
+        email_lower = obj.email.lower()
         paid_whitelist = getattr(django_settings, "PAID_WHITELIST", set())
-        if obj.email.lower() in paid_whitelist:
+        if email_lower in paid_whitelist:
+            return True
+        vip_whitelist = getattr(django_settings, "VIP_EMAILS_WHITELIST", set())
+        if obj.is_verified and email_lower in vip_whitelist:
             return True
         from apps.payments.catalog import get_all_active_slots_for_user, get_active_subscription_for_user
         return bool(get_all_active_slots_for_user(obj) or get_active_subscription_for_user(obj) is not None)
@@ -571,6 +575,9 @@ class EmailVerificationSerializer(serializers.Serializer):
 
         if updates:
             user.save(update_fields=updates)
+
+        from apps.payments.catalog import ensure_vip_route_slots
+        ensure_vip_route_slots(user)
 
         return user
 
