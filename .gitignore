@@ -37,6 +37,7 @@ USB Pruebate UNAM/
 .env
 .env.local
 .env.*.local
+.render_db_url
 !.env.example
 !.env.production
 winscp_sync.txt
