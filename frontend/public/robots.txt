@@ -1,0 +1,15 @@
+# UniEXAMínate - Reglas de rastreo para buscadores
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /dashboard_student
+Disallow: /dashboard_teacher
+Disallow: /cuenta
+Disallow: /pagos
+Disallow: /historial-pagos
+Disallow: /acceso-restringido
+Disallow: /confirm-email
+Disallow: /password-reset
+
+# Pendiente de fijar el dominio productivo final para habilitar la línea Sitemap:
+# Sitemap: https://DOMINIO-FINAL/sitemap.xml

@@ -1,0 +1,46 @@
+# Sistema y editores
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.history/
+
+# Frontend (Vite / React)
+node_modules/
+dist/
+dist.zip
+build/
+.cache/
+.vite/
+
+# Backend (Python / Django)
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+staticfiles/
+media/
+db.sqlite3
+*.sqlite3
+
+# Bancos privados, guías PDF y fuentes (NUNCA versionar en Git de producción)
+private_reactivos/
+private_guias/
+Banco_Reactivos_Trabajo/
+Fuentes_Oficiales/
+USB Pruebate UNAM/
+*.pdf
+
+# Variables de entorno y secretos
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.production
+
+# Logs y temporales
+*.log
+*.tmp
+*.bak

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="/Images/favicon.ico" />
+    <link rel="icon" type="image/png" href="/Images/UniEXAMinate_Icono.png" />
+    <link rel="apple-touch-icon" href="/Images/UniEXAMinate_Icono.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0e5a36" />
+    <meta name="robots" content="index, follow" />
+    <title>UniEXAMínate | Evalúate, Aprende e Ingresa a la Universidad</title>
+    <meta name="description" content="Curso propedéutico y simulador de examen de admisión para las universidades de México (UNAM, IPN y EXANI-II) con reactivos documentados y respaldados en evidencia." />
+    <meta name="keywords" content="UniEXAMínate, curso propedéutico universidades México, simulador UNAM, simulador IPN, EXANI-II, CENEVAL, examen de admisión, reactivos licenciatura" />
+
+    <!-- Open Graph / Facebook (canonical y og:url pendientes de fijar dominio productivo final) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:site_name" content="UniEXAMínate" />
+    <meta property="og:title" content="UniEXAMínate | Evalúate, Aprende e Ingresa a la Universidad" />
+    <meta property="og:description" content="Curso propedéutico y simulador de examen de admisión para las universidades de México (UNAM, IPN y EXANI-II) con reactivos documentados y respaldados en evidencia." />
+    <meta property="og:image" content="/Images/UniEXAMinate_Logo_Completo.jpg" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="UniEXAMínate | Evalúate, Aprende e Ingresa a la Universidad" />
+    <meta name="twitter:description" content="Curso propedéutico y simulador de examen de admisión para las universidades de México (UNAM, IPN y EXANI-II) con reactivos documentados y respaldados en evidencia." />
+    <meta name="twitter:image" content="/Images/UniEXAMinate_Logo_Completo.jpg" />
+
+    <script>
+      (function () {
+        try {
+          var isDark = localStorage.getItem('eu-theme') === 'dark';
+          var isHomePath = window.location && window.location.pathname === '/';
+          var rawHouse = localStorage.getItem('eu-active-university') || localStorage.getItem('eu-palette');
+          var legacyMap = { '1b': 'ipn', '2b': 'base', '3b': 'unam', '4b': 'base' };
+          var mapped = legacyMap[rawHouse] || rawHouse;
+          var house = isHomePath
+            ? 'base'
+            : (mapped === 'unam' || mapped === 'ipn' || mapped === 'exani2' || mapped === 'base')
+              ? mapped
+              : 'base';
+          document.documentElement.setAttribute('data-brand-palette', house);
+          var themeLightColors = {
+            base: '#0e5a36',
+            unam: '#133682',
+            ipn: '#720E1D',
+            exani2: '#4B5E26'
+          };
+          var themeDarkColors = {
+            base: '#0e1116',
+            unam: '#0B111B',
+            ipn: '#150C11',
+            exani2: '#12130D'
+          };
+          if (isDark) {
+            document.documentElement.classList.add('theme-dark');
+          }
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            themeMeta.setAttribute(
+              'content',
+              isDark ? (themeDarkColors[house] || '#0e1116') : (themeLightColors[house] || '#0e5a36')
+            );
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
