@@ -32,11 +32,11 @@ const LANDING_UNIVERSITIES = [
         id: 'ipn',
         label: 'IPN',
         fullName: 'Instituto Politécnico Nacional',
-        primaryColor: '#6E1334',
-        waveBackColor: '#C4758F',
-        borderColor: '#6E1334',
-        glowRgb: '110, 19, 52',
-        image: '/Images/Uni_IPN.png',
+        primaryColor: '#720E1D',
+        waveBackColor: '#C8235A',
+        borderColor: '#C8235A',
+        glowRgb: '200, 35, 90',
+        image: '/Images/Uni_IPN.png?v=5',
         imgScaleX: 1.12,
         imgScaleY: 1.12,
         imgOffsetY: '16px',
@@ -45,11 +45,11 @@ const LANDING_UNIVERSITIES = [
         id: 'exani2',
         label: 'EXANI-II',
         fullName: 'Evaluación CENEVAL de Admisión',
-        primaryColor: '#35441A',
-        waveBackColor: '#E04364',
-        borderColor: '#E04364',
-        glowRgb: '224, 67, 100',
-        image: '/Images/Uni_EXANI2.png',
+        primaryColor: '#451A73',
+        waveBackColor: '#0D9488',
+        borderColor: '#0D9488',
+        glowRgb: '13, 148, 136',
+        image: '/Images/Uni_EXANI2.png?v=7',
         imgScaleX: 1.03,
         imgScaleY: 1.2,
         imgOffsetY: '28px',
@@ -272,13 +272,6 @@ const Home = () => {
         setExpandedMemberId((prev) => (prev === memberId ? null : memberId));
     };
 
-    const handleScrollToKnowUs = () => {
-        const el = document.getElementById('conocenos');
-        if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    };
-
     const handleSelectUniversityCard = (universityId, event) => {
         const originPoint =
             event && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)
@@ -410,19 +403,6 @@ const Home = () => {
                             </Link>
                         </GlowCard>
                     ))}
-                </div>
-
-                <div className="landing-welcome__scroll-wrap">
-                    <button
-                        type="button"
-                        className="landing-welcome__scroll-cue"
-                        onClick={handleScrollToKnowUs}
-                    >
-                        <span>{t('landing_welcome_know_us', 'Conócenos')}</span>
-                        <span className="landing-welcome__scroll-ring" aria-hidden="true">
-                            <ChevronDown size={16} strokeWidth={2.4} className="landing-welcome__scroll-arrow" />
-                        </span>
-                    </button>
                 </div>
             </section>
 
