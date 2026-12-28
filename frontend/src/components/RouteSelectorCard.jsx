@@ -10,7 +10,6 @@ import {
     Plus,
     RefreshCw,
 } from 'lucide-react';
-import GlowCard from './GlowCard';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import {
@@ -360,11 +359,8 @@ const RouteSelectorCard = ({
     const cleanAriaSuffix = ariaContextLabel.replace(/\s+/g, '-');
 
     return (
-        <GlowCard
-            tagName="section"
-            data-proximity-glow
-            data-proximity-radius="320"
-            className={`propedeutico-route-switcher proximity-border-glow${
+        <section
+            className={`glow-card propedeutico-route-switcher${
                 isRouteSelectorOpen ? ' is-open' : ''
             }${canCollapseCard ? ' has-collapse-toggle' : ''}${
                 isCardCompactView ? ' is-card-collapsed' : ''
@@ -867,7 +863,7 @@ const RouteSelectorCard = ({
                     )}
                 </>
             )}
-        </GlowCard>
+        </section>
     );
 };
 

@@ -9,7 +9,6 @@ import {
     Lock,
     Target,
 } from 'lucide-react';
-import GlowCard from '../components/GlowCard';
 import RouteSelectorCard from '../components/RouteSelectorCard';
 import SimulatorSuiteHeader from '../components/SimulatorSuiteHeader';
 import lazyWithRetry from '../utils/lazyWithRetry';
@@ -1051,10 +1050,8 @@ const SubjectDropdown = ({
 
                     {isActiveGuideRouteUnlocked && (
                         <section className="propedeutico-detail">
-                            <GlowCard
-                                data-proximity-glow
-                                data-proximity-radius="320"
-                                className="propedeutico-detail__card proximity-border-glow"
+                            <div
+                                className="glow-card propedeutico-detail__card"
                                 style={{ '--sph-divider': ui.cardBorder }}
                             >
                             <div className="propedeutico-detail__header propedeutico-detail__header--title-only">
@@ -1209,7 +1206,7 @@ const SubjectDropdown = ({
                                     );
                                 })}
                             </div>
-                        </GlowCard>
+                        </div>
                     </section>
                     )}
                 </>
@@ -1229,10 +1226,8 @@ const SubjectDropdown = ({
 
                     {isActiveGuideRouteUnlocked && (
                         <section className="propedeutico-detail">
-                            <GlowCard
-                                data-proximity-glow
-                                data-proximity-radius="320"
-                                className="propedeutico-detail__card proximity-border-glow"
+                            <div
+                                className="glow-card propedeutico-detail__card"
                                 style={{ '--sph-divider': ui.cardBorder }}
                             >
                                 <div className="propedeutico-detail__header propedeutico-detail__header--title-only">
@@ -1371,7 +1366,7 @@ const SubjectDropdown = ({
                                         </div>
                                     </div>
                                 )}
-                            </GlowCard>
+                            </div>
                         </section>
                     )}
                 </>

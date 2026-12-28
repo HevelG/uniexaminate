@@ -22,13 +22,17 @@ const useProximityGlow = () => {
 
         let rafId = null;
         let lastEvent = null;
+        const lastAppliedByElement = new WeakMap();
 
         const resetAll = () => {
             const elements = Array.from(document.querySelectorAll(PROXIMITY_GLOW_SELECTOR));
             elements.forEach((element) => {
+                const prev = lastAppliedByElement.get(element);
+                if (prev && prev.intensity === '0') return;
                 element.style.setProperty('--proximity-glow', '0');
                 element.style.setProperty('--mouse-local-x', '-9999px');
                 element.style.setProperty('--mouse-local-y', '-9999px');
+                lastAppliedByElement.set(element, { intensity: '0', localX: '-9999px', localY: '-9999px' });
             });
         };
 
@@ -44,21 +48,32 @@ const useProximityGlow = () => {
                 const rect = element.getBoundingClientRect();
                 const radius = Number(element.dataset.proximityRadius || DEFAULT_RADIUS);
                 const distance = getElementDistance(clientX, clientY, rect);
-                const intensity = Math.max(0, Math.min(1, 1 - distance / radius));
+                const rawIntensity = Math.max(0, Math.min(1, 1 - distance / radius));
+                const intensity = rawIntensity <= 0.001 ? '0' : rawIntensity.toFixed(3);
 
                 return {
                     element,
-                    intensity: intensity.toFixed(3),
-                    localX: `${clientX - rect.left}px`,
-                    localY: `${clientY - rect.top}px`,
+                    intensity,
+                    localX: intensity === '0' ? '-9999px' : `${Math.round(clientX - rect.left)}px`,
+                    localY: intensity === '0' ? '-9999px' : `${Math.round(clientY - rect.top)}px`,
                 };
             });
 
-            // Fase de escritura
+            // Fase de escritura solo cuando cambia el estado efectivo (evita invalidar tiles sin motivo)
             updates.forEach(({ element, intensity, localX, localY }) => {
+                const prev = lastAppliedByElement.get(element);
+                if (intensity === '0' && (!prev || prev.intensity === '0')) {
+                    return;
+                }
+                if (prev && prev.intensity === intensity && prev.localX === localX && prev.localY === localY) {
+                    return;
+                }
                 element.style.setProperty('--proximity-glow', intensity);
-                element.style.setProperty('--mouse-local-x', localX);
-                element.style.setProperty('--mouse-local-y', localY);
+                if (intensity !== '0' || !prev || prev.intensity !== '0') {
+                    element.style.setProperty('--mouse-local-x', localX);
+                    element.style.setProperty('--mouse-local-y', localY);
+                }
+                lastAppliedByElement.set(element, { intensity, localX, localY });
             });
         };
 

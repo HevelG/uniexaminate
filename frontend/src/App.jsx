@@ -87,12 +87,9 @@ function App() {
         <div
           key={themePulse.id}
           className="theme-pulse-overlay"
-          style={{ '--pulse-x': themePulse.x, '--pulse-y': themePulse.y }}
           aria-hidden="true"
         >
           <span className="theme-pulse-bar" />
-          <span className="theme-pulse-ring theme-pulse-ring--outer" />
-          <span className="theme-pulse-ring theme-pulse-ring--inner" />
         </div>
       )}
       {themeNotice && (

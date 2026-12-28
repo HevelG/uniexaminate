@@ -216,7 +216,7 @@ export const ThemeProvider = ({ children }) => {
 
             pulseTimerRef.current = window.setTimeout(() => {
                 setThemePulse(null);
-            }, 720);
+            }, 640);
             noticeTimerRef.current = window.setTimeout(() => {
                 setThemeNotice(null);
             }, 2200);

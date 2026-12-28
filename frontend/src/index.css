@@ -401,10 +401,13 @@ body.theme-dark[data-brand-palette="exani2"] {
     --proximity-input-bg: #130E1D;
 }
 
-/* Onda expansiva / pulso de color al cambiar de universidad o volver a Base */
+/* Barra superior sutil al cambiar de universidad (sin capa gigante sobre el DOM) */
 .theme-pulse-overlay {
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
     pointer-events: none;
     overflow: hidden;
     z-index: 3200;
@@ -421,40 +424,6 @@ body.theme-dark[data-brand-palette="exani2"] {
     animation: euHousePulseBar 620ms var(--ease-out) both;
 }
 
-.theme-pulse-ring {
-    position: absolute;
-    left: var(--pulse-x, 50%);
-    top: var(--pulse-y, 56px);
-    width: 140vmax;
-    height: 140vmax;
-    border-radius: 50%;
-    pointer-events: none;
-    will-change: transform, opacity;
-}
-
-.theme-pulse-ring--outer {
-    background: radial-gradient(
-        circle,
-        rgba(var(--sph-primary-rgb), 0.14) 0%,
-        rgba(var(--sph-primary-rgb), 0.28) 48%,
-        rgba(var(--sph-primary-rgb), 0.44) 68%,
-        rgba(var(--sph-primary-rgb), 0) 76%
-    );
-    box-shadow: inset 0 0 0 4px rgba(var(--sph-primary-rgb), 0.62);
-    animation: euHousePulseWave 680ms var(--ease-out) both;
-}
-
-.theme-pulse-ring--inner {
-    background: radial-gradient(
-        circle,
-        rgba(var(--sph-primary-rgb), 0) 48%,
-        rgba(var(--sph-primary-rgb), 0.36) 64%,
-        rgba(var(--sph-primary-rgb), 0.24) 71%,
-        rgba(var(--sph-primary-rgb), 0) 78%
-    );
-    animation: euHousePulseWaveInner 580ms var(--ease-out) 65ms both;
-}
-
 @keyframes euHousePulseBar {
     0% {
         opacity: 0.95;
@@ -467,31 +436,6 @@ body.theme-dark[data-brand-palette="exani2"] {
     100% {
         opacity: 0;
         transform: scaleX(1);
-    }
-}
-
-@keyframes euHousePulseWave {
-    0% {
-        opacity: 0.95;
-        transform: translate(-50%, -50%) scale(0.05);
-    }
-    40% {
-        opacity: 0.82;
-    }
-    100% {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(1.25);
-    }
-}
-
-@keyframes euHousePulseWaveInner {
-    0% {
-        opacity: 0.9;
-        transform: translate(-50%, -50%) scale(0.03);
-    }
-    100% {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(1.05);
     }
 }
 
@@ -537,10 +481,6 @@ body.theme-dark[data-brand-palette="exani2"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .theme-pulse-ring {
-        display: none;
-    }
-
     .theme-pulse-bar {
         animation: euHouseToastFade 320ms ease-out both;
     }
@@ -3636,7 +3576,6 @@ body.theme-dark .glow-card::before {
     padding: var(--proximity-border-width, 2px);
     border-radius: inherit;
     pointer-events: none;
-    filter: drop-shadow(0 0 8px rgba(var(--proximity-glow-rgb), 0.32));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -5113,7 +5052,7 @@ body.theme-dark .landing-team-card:hover {
 }
 
 .propedeutico-detail__card::before {
-    border-radius: inherit;
+    display: none;
 }
 
 .propedeutico-detail__card.proximity-border-glow::after {
@@ -5240,7 +5179,7 @@ body.theme-dark .landing-team-card:hover {
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .propedeutico-tab:hover {
@@ -6451,7 +6390,7 @@ body.theme-dark .custom-exam-budget.is-over .custom-exam-budget__top span {
 }
 
 .propedeutico-route-switcher::before {
-    border-radius: inherit;
+    display: none;
 }
 
 .propedeutico-route-switcher.proximity-border-glow::after {
