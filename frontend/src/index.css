@@ -2808,6 +2808,43 @@ body.theme-dark .account-modal__dialog {
 }
 
 /* Welcome First-Screen Hero + Selector de Universidad */
+@keyframes landingCardConverge {
+    0% {
+        opacity: 0;
+        translate: var(--card-enter-x, 0px) var(--card-enter-y, 0px);
+    }
+    16% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes landingSectionRise {
+    0% {
+        opacity: 0;
+        translate: 0 var(--section-enter-y, 72px);
+    }
+    14% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes landingFadeInOnly {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
 .landing-welcome {
     min-height: auto;
     display: flex;
@@ -2831,6 +2868,7 @@ body.theme-dark .account-modal__dialog {
     font-weight: 800;
     letter-spacing: -0.02em;
     color: #3f4652;
+    animation: landingFadeInOnly 1350ms cubic-bezier(0.45, 0, 0.55, 1) 0ms both;
 }
 
 .landing-welcome__accent {
@@ -2871,7 +2909,23 @@ body.theme-dark .landing-welcome__accent {
     border: 2px solid var(--uni-border, rgba(var(--sph-primary-rgb), 0.35));
     box-shadow: 0 12px 28px rgba(15, 23, 20, 0.08);
     overflow: hidden;
+    animation: landingCardConverge 1200ms cubic-bezier(0.28, 0.85, 0.38, 1) 350ms both;
     transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.landing-welcome__cards .glow-card.landing-welcome-card:nth-child(1) {
+    --card-enter-x: calc(-1 * min(42vw, 440px));
+    --card-enter-y: 0px;
+}
+
+.landing-welcome__cards .glow-card.landing-welcome-card:nth-child(2) {
+    --card-enter-x: 0px;
+    --card-enter-y: 130px;
+}
+
+.landing-welcome__cards .glow-card.landing-welcome-card:nth-child(3) {
+    --card-enter-x: min(42vw, 440px);
+    --card-enter-y: 0px;
 }
 
 .landing-welcome__cards .glow-card.landing-welcome-card:hover {
@@ -3021,6 +3075,18 @@ body.theme-dark .landing-welcome__cards .glow-card.landing-welcome-card:hover {
     scroll-margin-top: 90px;
     padding-top: 0;
     padding-bottom: 0;
+    --section-enter-y: 72px;
+    animation: landingSectionRise 1100ms cubic-bezier(0.28, 0.85, 0.38, 1) 780ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-welcome__title,
+    .landing-welcome__cards .glow-card.landing-welcome-card,
+    .landing-hero {
+        animation-name: landingFadeInOnly;
+        animation-delay: 0ms;
+        animation-duration: 240ms;
+    }
 }
 
 /* Hero Section Container */
@@ -3069,9 +3135,9 @@ body.theme-dark .landing-hero__container {
 .landing-hero h1,
 .landing-hero h2 {
     font-family: inherit;
-    font-size: clamp(1.85rem, 3.4vw, 2.6rem);
-    line-height: 1.14;
-    margin: 0 0 1.15rem;
+    font-size: clamp(1.6rem, 2.75vw, 2.15rem);
+    line-height: 1.16;
+    margin: 0 0 1rem;
     color: var(--sph-primary);
     font-weight: 800;
     letter-spacing: -0.015em;
@@ -3081,31 +3147,10 @@ body.theme-dark .landing-hero__container {
     font-family: inherit;
     font-size: 1.02rem;
     color: var(--sph-text-secondary);
-    margin: 0 0 1.55rem;
+    margin: 0 0 1.4rem;
     line-height: 1.65;
     max-width: 60ch;
-    text-align: left;
-}
-
-.landing-hero__cta-group {
-    display: flex;
-    justify-content: flex-start;
-    gap: 0.9rem;
-    flex-wrap: wrap;
-    margin-bottom: 1.4rem;
-}
-
-.landing-hero__cta-group .button {
-    white-space: nowrap;
-}
-
-.landing-cta-super-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: var(--sph-superaccent);
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
-    flex-shrink: 0;
+    text-align: justify;
 }
 
 .landing-hero__route-diagram {
@@ -3164,18 +3209,26 @@ body.theme-dark .landing-hero__route-svg .route-step-title { fill: var(--sph-tex
 html.theme-dark .landing-hero__route-svg .route-step-title--final,
 body.theme-dark .landing-hero__route-svg .route-step-title--final { fill: var(--sph-primary-deep); }
 
-/* Vista previa viva del Simulador y Telaraña Psicométrica */
+/* Vista previa viva del Simulador y Diagnóstico Psicométrico */
 .landing-hero__visual-col {
     width: 100%;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+}
+
+.landing-hero__visual-cta {
+    min-width: 215px;
+    padding: 0.78rem 2rem;
+    white-space: nowrap;
 }
 
 .landing-showcase {
     position: relative;
     width: 100%;
     max-width: 470px;
-    padding-bottom: 2.25rem;
+    padding-bottom: 2rem;
 }
 
 .landing-showcase__frame {
@@ -3195,9 +3248,9 @@ body.theme-dark .landing-showcase__frame {
 .landing-showcase__topbar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 0.75rem;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.65rem;
 }
 
 .landing-showcase__dots {
@@ -3210,26 +3263,6 @@ body.theme-dark .landing-showcase__frame {
     height: 8px;
     border-radius: 999px;
     background: var(--sph-divider);
-}
-
-.landing-showcase__pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.24rem 0.65rem;
-    border-radius: 999px;
-    background: var(--sph-pill-bg);
-    border: 1px solid var(--sph-pill-border);
-    color: var(--sph-primary);
-    font-size: 0.72rem;
-    font-weight: 700;
-}
-
-.landing-showcase__live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: var(--sph-superaccent);
 }
 
 .landing-showcase__question-card {
@@ -3343,24 +3376,15 @@ body.theme-dark .landing-showcase__radar-card {
 .landing-showcase__radar-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.35rem;
-    margin-bottom: 0.2rem;
+    justify-content: center;
+    margin-bottom: 0.28rem;
 }
 
 .landing-showcase__radar-title {
-    font-size: 0.71rem;
+    font-size: 0.74rem;
     font-weight: 800;
     color: var(--sph-text-primary);
-}
-
-.landing-showcase__radar-tag {
-    font-size: 0.62rem;
-    font-weight: 800;
-    padding: 0.1rem 0.38rem;
-    border-radius: 999px;
-    background: var(--sph-superaccent-bg);
-    color: var(--sph-superaccent);
+    text-align: center;
 }
 
 .landing-showcase__radar-svg {
@@ -3467,6 +3491,10 @@ body.theme-dark .landing-showcase__radar-card {
     font-weight: 500;
     white-space: pre-line;
     line-height: 1.48;
+    text-align: justify;
+}
+
+.landing-hero__metric-desc--left {
     text-align: left;
 }
 
@@ -3489,7 +3517,7 @@ body.theme-dark .landing-showcase__radar-card {
     .landing-hero p {
         margin-left: auto;
         margin-right: auto;
-        text-align: left;
+        text-align: justify;
     }
 
     .landing-hero__cta-group {
@@ -4556,67 +4584,17 @@ body:not(.theme-dark) .dashboard-role-bar:not(.eu-dash-role-bar) button:not(.bg-
     font-weight: 800;
     margin: 0 0 1.65rem;
     text-align: center;
-}
-
-.landing-about__layout {
-    display: grid;
-    grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
-    gap: clamp(1.25rem, 2.5vw, 1.85rem);
-    align-items: stretch;
-    margin-bottom: 2.5rem;
-}
-
-.landing-about__visual {
-    background: linear-gradient(145deg, var(--sph-surface) 0%, var(--sph-surface-muted) 100%);
-    border: 1px solid var(--sph-divider);
-    border-radius: 20px;
-    padding: 1.25rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: var(--sph-shadow);
-}
-
-.landing-about__svg {
-    display: block;
-    width: 100%;
-    max-width: 300px;
-    height: auto;
-}
-
-.landing-about__svg .about-ill-surface {
-    fill: var(--sph-bg);
-    stroke: var(--sph-divider);
-}
-
-.landing-about__svg .about-ill-stroke {
-    stroke: var(--sph-primary);
-}
-
-.landing-about__svg .about-ill-soft {
-    stroke: var(--sph-primary);
-    fill: var(--sph-pill-bg);
-}
-
-.landing-about__svg .about-ill-book {
-    stroke: var(--sph-primary);
-    fill: var(--sph-surface);
-}
-
-.landing-about__svg .about-ill-badge {
-    fill: var(--sph-surface);
-    stroke: var(--sph-superaccent-border);
-}
-
-.landing-about__svg .about-ill-super {
-    fill: var(--sph-superaccent);
+    opacity: var(--about-title-opacity, 1);
+    translate: 0 var(--about-title-shift, 0px);
+    will-change: opacity, translate;
 }
 
 /* Quiénes Somos - Mission & Vision */
 .landing-about__grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.25rem;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
 }
 
 @media (min-width: 768px) {
@@ -4631,7 +4609,35 @@ body:not(.theme-dark) .dashboard-role-bar:not(.eu-dash-role-bar) button:not(.bg-
     border-radius: 20px;
     padding: clamp(1.4rem, 2.8vw, 1.85rem);
     box-shadow: var(--sph-shadow);
+    opacity: var(--about-opacity, 1);
+    will-change: opacity, translate;
     transition: transform 220ms var(--ease-out), box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.landing-about-card:nth-child(1) {
+    translate: calc(var(--about-shift, 0px) * -1) 0;
+}
+
+.landing-about-card:nth-child(2) {
+    translate: var(--about-shift, 0px) 0;
+}
+
+@media (max-width: 767px) {
+    .landing-about-card:nth-child(1),
+    .landing-about-card:nth-child(2) {
+        translate: 0 calc(var(--about-shift, 0px) * 0.3);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-about h2,
+    .landing-about-card,
+    .landing-about-card:nth-child(1),
+    .landing-about-card:nth-child(2) {
+        opacity: 1;
+        translate: none;
+        will-change: auto;
+    }
 }
 
 .landing-about-card__head {
@@ -4681,18 +4687,8 @@ body.theme-dark .landing-about-card {
     font-size: 0.98rem;
     color: var(--sph-text-secondary);
     line-height: 1.62;
-    text-align: left;
+    text-align: justify;
     margin: 0;
-}
-
-@media (max-width: 1040px) {
-    .landing-about__layout {
-        grid-template-columns: 1fr;
-    }
-
-    .landing-about__visual {
-        padding: 1rem;
-    }
 }
 
 /* Equipo y Carrusel Interactivo */
@@ -4711,6 +4707,9 @@ body.theme-dark .landing-about-card {
     margin-top: 1rem;
     margin-bottom: 0.5rem;
     text-align: center;
+    opacity: var(--team-title-opacity, 1);
+    translate: 0 var(--team-title-shift, 0px);
+    will-change: opacity, translate;
 }
 
 .landing-team__container {
@@ -4732,6 +4731,9 @@ body:not(.theme-dark) .landing-team-card,
     border-radius: 20px !important;
     position: relative;
     overflow: hidden !important;
+    opacity: var(--team-card-opacity, 1);
+    translate: 0 var(--team-card-shift, 0px);
+    will-change: opacity, translate;
     transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
     width: 100%;
     box-sizing: border-box;
@@ -4955,6 +4957,14 @@ body.theme-dark .landing-team-card:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .landing-team h2,
+    .landing-team-card,
+    body:not(.theme-dark) .landing-team-card {
+        opacity: 1;
+        translate: none;
+        will-change: auto;
+    }
+
     .landing-team-card,
     .landing-team-card__toggle,
     .landing-team-card__image-container,

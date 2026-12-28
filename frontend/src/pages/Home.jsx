@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -23,7 +23,7 @@ const LANDING_UNIVERSITIES = [
         waveBackColor: '#D4A12A',
         borderColor: '#D4A12A',
         glowRgb: '212, 161, 42',
-        image: '/Images/Uni_UNAM.png',
+        image: '/Images/Uni_UNAM.png?v=2',
         imgScaleX: 1.08,
         imgScaleY: 1.08,
         imgOffsetY: '10px',
@@ -36,7 +36,7 @@ const LANDING_UNIVERSITIES = [
         waveBackColor: '#C8235A',
         borderColor: '#C8235A',
         glowRgb: '200, 35, 90',
-        image: '/Images/Uni_IPN.png?v=5',
+        image: '/Images/Uni_IPN.png?v=6',
         imgScaleX: 1.12,
         imgScaleY: 1.12,
         imgOffsetY: '16px',
@@ -49,7 +49,7 @@ const LANDING_UNIVERSITIES = [
         waveBackColor: '#0D9488',
         borderColor: '#0D9488',
         glowRgb: '13, 148, 136',
-        image: '/Images/Uni_EXANI2.png?v=7',
+        image: '/Images/Uni_EXANI2.png?v=9',
         imgScaleX: 1.03,
         imgScaleY: 1.2,
         imgOffsetY: '28px',
@@ -158,10 +158,6 @@ const ProductPreviewShowcase = () => (
                     <span />
                     <span />
                 </div>
-                <span className="landing-showcase__pill">
-                    <span className="landing-showcase__live-dot" />
-                    Simulador Oficial · 120 reactivos
-                </span>
             </div>
 
             <div className="landing-showcase__question-card">
@@ -195,8 +191,7 @@ const ProductPreviewShowcase = () => (
 
         <div className="landing-showcase__radar-card">
             <div className="landing-showcase__radar-head">
-                <span className="landing-showcase__radar-title">Telaraña Psicométrica</span>
-                <span className="landing-showcase__radar-tag">Diagnóstico</span>
+                <span className="landing-showcase__radar-title">Diagnóstico Psicométrico</span>
             </div>
             <svg viewBox="0 0 180 155" className="landing-showcase__radar-svg">
                 <polygon
@@ -231,42 +226,139 @@ const ProductPreviewShowcase = () => (
     </div>
 );
 
-/**
- * Ilustración lineal editorial en armonía con el trazo de las tarjetas de portada.
- */
-const AboutEditorialIllustration = () => (
-    <div className="landing-about__visual" aria-hidden="true">
-        <svg viewBox="0 0 320 220" fill="none" className="landing-about__svg">
-            <rect x="28" y="34" width="264" height="156" rx="18" className="about-ill-surface" strokeWidth="1.5" />
-            <path d="M 52 170 H 268" className="about-ill-stroke" strokeWidth="2.4" strokeLinecap="round" />
-            {/* Columnas / arcada académica */}
-            <path d="M 74 86 L 160 48 L 246 86 Z" className="about-ill-soft" strokeWidth="2.2" strokeLinejoin="round" />
-            <circle cx="160" cy="69" r="7" className="about-ill-super" />
-            <line x1="88" y1="92" x2="88" y2="170" className="about-ill-stroke" strokeWidth="3" strokeLinecap="round" />
-            <line x1="124" y1="92" x2="124" y2="170" className="about-ill-stroke" strokeWidth="3" strokeLinecap="round" />
-            <line x1="196" y1="92" x2="196" y2="170" className="about-ill-stroke" strokeWidth="3" strokeLinecap="round" />
-            <line x1="232" y1="92" x2="232" y2="170" className="about-ill-stroke" strokeWidth="3" strokeLinecap="round" />
-            {/* Libro abierto / estudio central */}
-            <path
-                d="M 134 142 C 145 137, 155 139, 160 144 C 165 139, 175 137, 186 142 V 164 C 175 160, 165 162, 160 167 C 155 162, 145 160, 134 164 Z"
-                className="about-ill-book"
-                strokeWidth="2.2"
-                strokeLinejoin="round"
-            />
-            <line x1="160" y1="144" x2="160" y2="167" className="about-ill-stroke" strokeWidth="1.8" />
-            {/* Acierto flotante */}
-            <rect x="208" y="42" width="66" height="26" rx="13" className="about-ill-badge" strokeWidth="1.5" />
-            <circle cx="222" cy="55" r="4.5" className="about-ill-super" />
-            <line x1="232" y1="55" x2="260" y2="55" className="about-ill-stroke" strokeWidth="2.4" strokeLinecap="round" />
-        </svg>
-    </div>
-);
-
 const Home = () => {
     const { t } = useTranslation();
     const location = useLocation();
     const { setActiveUniversity } = useTheme();
     const [expandedMemberId, setExpandedMemberId] = useState(null);
+    const aboutSectionRef = useRef(null);
+    const teamSectionRef = useRef(null);
+
+    useEffect(() => {
+        const aboutNode = aboutSectionRef.current;
+        const teamNode = teamSectionRef.current;
+        if ((!aboutNode && !teamNode) || typeof window === 'undefined') return undefined;
+
+        const prefersReduced =
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const smoothstep01 = (value) => {
+            const clamped = Math.max(0, Math.min(1, value));
+            return clamped * clamped * (3 - 2 * clamped);
+        };
+
+        if (prefersReduced) {
+            if (aboutNode) {
+                aboutNode.style.setProperty('--about-shift', '0px');
+                aboutNode.style.setProperty('--about-opacity', '1');
+                aboutNode.style.setProperty('--about-title-shift', '0px');
+                aboutNode.style.setProperty('--about-title-opacity', '1');
+            }
+            if (teamNode) {
+                teamNode.style.setProperty('--team-title-shift', '0px');
+                teamNode.style.setProperty('--team-title-opacity', '1');
+                teamNode.querySelectorAll('.landing-team-card').forEach((card) => {
+                    card.style.setProperty('--team-card-shift', '0px');
+                    card.style.setProperty('--team-card-opacity', '1');
+                });
+            }
+            return undefined;
+        }
+
+        let rafId = 0;
+        const prevTeamShifts = new WeakMap();
+
+        const updateScrollEffects = () => {
+            rafId = 0;
+            const vh = window.innerHeight || 800;
+            const vw = window.innerWidth || 1280;
+
+            if (aboutNode) {
+                const rect = aboutNode.getBoundingClientRect();
+                const startY = vh * 0.84;
+                const endY = vh * 0.28;
+                const clamped = Math.max(0, Math.min(1, (startY - rect.top) / Math.max(1, startY - endY)));
+                const eased = smoothstep01(clamped);
+
+                const maxShift = Math.max(340, vw * 0.46);
+                const shiftPx = (1 - eased) * maxShift;
+                const fadeEased = smoothstep01((clamped - 0.3) / 0.7);
+                const opacity = Math.pow(fadeEased, 1.25);
+                const titleShiftPx = (1 - eased) * 20;
+                const titleOpacity = smoothstep01((clamped - 0.15) / 0.85);
+
+                aboutNode.style.setProperty('--about-shift', `${shiftPx.toFixed(2)}px`);
+                aboutNode.style.setProperty('--about-opacity', opacity.toFixed(3));
+                aboutNode.style.setProperty('--about-title-shift', `${titleShiftPx.toFixed(2)}px`);
+                aboutNode.style.setProperty('--about-title-opacity', titleOpacity.toFixed(3));
+            }
+
+            if (teamNode) {
+                const distToBottom = Math.max(
+                    0,
+                    document.documentElement.scrollHeight - (window.scrollY + vh)
+                );
+                const bottomBoost = distToBottom < vh * 0.22
+                    ? 1 - Math.min(1, distToBottom / Math.max(1, vh * 0.22))
+                    : 0;
+
+                const titleEl = teamNode.querySelector('h2');
+                if (titleEl) {
+                    const prevTitleShift = prevTeamShifts.get(titleEl) || 0;
+                    const naturalTitleTop = titleEl.getBoundingClientRect().top - prevTitleShift;
+                    const titleStartY = vh * 0.92;
+                    const titleEndY = vh * 0.56;
+                    const titleRaw = (titleStartY - naturalTitleTop) / Math.max(1, titleStartY - titleEndY);
+                    const titleClamped = Math.max(bottomBoost, Math.max(0, Math.min(1, titleRaw)));
+                    const titleEased = smoothstep01(titleClamped);
+                    const titleShiftPx = (1 - titleEased) * 44;
+                    const titleOpacity = Math.pow(smoothstep01((titleClamped - 0.2) / 0.8), 1.2);
+
+                    prevTeamShifts.set(titleEl, titleShiftPx);
+                    teamNode.style.setProperty('--team-title-shift', `${titleShiftPx.toFixed(2)}px`);
+                    teamNode.style.setProperty('--team-title-opacity', titleOpacity.toFixed(3));
+                }
+
+                const maxCardShift = Math.min(150, Math.max(96, vh * 0.16));
+                const cardStartY = vh * 0.96;
+                const cardEndY = vh * 0.6;
+
+                teamNode.querySelectorAll('.landing-team-card').forEach((card) => {
+                    const prevShift = prevTeamShifts.get(card) || 0;
+                    const naturalTop = card.getBoundingClientRect().top - prevShift;
+                    const raw = (cardStartY - naturalTop) / Math.max(1, cardStartY - cardEndY);
+                    const clamped = Math.max(bottomBoost, Math.max(0, Math.min(1, raw)));
+                    const eased = smoothstep01(clamped);
+                    const shiftPx = (1 - eased) * maxCardShift;
+                    const fadeEased = smoothstep01((clamped - 0.28) / 0.72);
+                    const opacity = Math.pow(fadeEased, 1.25);
+
+                    prevTeamShifts.set(card, shiftPx);
+                    card.style.setProperty('--team-card-shift', `${shiftPx.toFixed(2)}px`);
+                    card.style.setProperty('--team-card-opacity', opacity.toFixed(3));
+                });
+            }
+        };
+
+        const scheduleUpdate = () => {
+            if (!rafId) {
+                rafId = window.requestAnimationFrame(updateScrollEffects);
+            }
+        };
+
+        updateScrollEffects();
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+        return () => {
+            if (rafId) {
+                window.cancelAnimationFrame(rafId);
+            }
+            window.removeEventListener('scroll', scheduleUpdate);
+            window.removeEventListener('resize', scheduleUpdate);
+        };
+    }, []);
 
     const toggleMember = (memberId) => {
         setExpandedMemberId((prev) => (prev === memberId ? null : memberId));
@@ -417,20 +509,14 @@ const Home = () => {
                         <div className="landing-hero__content">
                             <h2>{t('landing_hero_title')}</h2>
                             <p>{t('landing_hero_subtitle')}</p>
-                            <div className="landing-hero__cta-group">
-                                <Link to="/simulador" className="button">
-                                    <span className="landing-cta-super-dot" aria-hidden="true" />
-                                    {t('landing_hero_primary_cta')}
-                                </Link>
-                                <Link to="/precios" className="button button--ghost">
-                                    {t('landing_hero_secondary_cta')}
-                                </Link>
-                            </div>
                             <HeroRouteDiagram />
                         </div>
 
                         <div className="landing-hero__visual-col">
                             <ProductPreviewShowcase />
+                            <Link to="/precios" className="button landing-hero__visual-cta">
+                                {t('landing_hero_secondary_cta')}
+                            </Link>
                         </div>
                     </div>
 
@@ -459,44 +545,45 @@ const Home = () => {
                 </div>
             </section>
 
-            {/* ABOUT US SECTION (MISION Y VISION CON ILUSTRACION EDITORIAL) */}
-            <section className="landing-about" id="who-we-are">
+            {/* ABOUT US SECTION (MISION Y VISION) */}
+            <section
+                ref={aboutSectionRef}
+                className="landing-about"
+                id="who-we-are"
+            >
                 <h2>{t('landing_about_title')}</h2>
-                <div className="landing-about__layout">
-                    <AboutEditorialIllustration />
-                    <div className="landing-about__grid">
-                        <GlowCard
-                            data-proximity-glow
-                            data-proximity-radius="250"
-                            className="landing-about-card proximity-border-glow"
-                        >
-                            <div className="landing-about-card__head">
-                                <span className="landing-about-card__icon" aria-hidden="true">
-                                    <Compass size={18} strokeWidth={2.2} />
-                                </span>
-                                <h3>{t('landing_about_mission_title')}</h3>
-                            </div>
-                            <p>{t('landing_about_mission_text')}</p>
-                        </GlowCard>
-                        <GlowCard
-                            data-proximity-glow
-                            data-proximity-radius="250"
-                            className="landing-about-card proximity-border-glow"
-                        >
-                            <div className="landing-about-card__head">
-                                <span className="landing-about-card__icon" aria-hidden="true">
-                                    <Target size={18} strokeWidth={2.2} />
-                                </span>
-                                <h3>{t('landing_about_vision_title')}</h3>
-                            </div>
-                            <p>{t('landing_about_vision_text')}</p>
-                        </GlowCard>
-                    </div>
+                <div className="landing-about__grid">
+                    <GlowCard
+                        data-proximity-glow
+                        data-proximity-radius="250"
+                        className="landing-about-card proximity-border-glow"
+                    >
+                        <div className="landing-about-card__head">
+                            <span className="landing-about-card__icon" aria-hidden="true">
+                                <Compass size={18} strokeWidth={2.2} />
+                            </span>
+                            <h3>{t('landing_about_mission_title')}</h3>
+                        </div>
+                        <p>{t('landing_about_mission_text')}</p>
+                    </GlowCard>
+                    <GlowCard
+                        data-proximity-glow
+                        data-proximity-radius="250"
+                        className="landing-about-card proximity-border-glow"
+                    >
+                        <div className="landing-about-card__head">
+                            <span className="landing-about-card__icon" aria-hidden="true">
+                                <Target size={18} strokeWidth={2.2} />
+                            </span>
+                            <h3>{t('landing_about_vision_title')}</h3>
+                        </div>
+                        <p>{t('landing_about_vision_text')}</p>
+                    </GlowCard>
                 </div>
             </section>
 
             {/* TEAM SECTION */}
-            <section className="landing-team">
+            <section ref={teamSectionRef} className="landing-team">
                 <h2>{t('landing_team_title')}</h2>
                 <div className="landing-team__container">
                     {teamMembers.map((member) => {

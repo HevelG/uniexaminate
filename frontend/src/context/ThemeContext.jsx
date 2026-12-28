@@ -292,6 +292,7 @@ export const ThemeProvider = ({ children }) => {
         const isDark = theme === 'dark';
         document.documentElement.classList.toggle('theme-dark', isDark);
         document.body.classList.toggle('theme-dark', isDark);
+        document.documentElement.style.backgroundColor = '';
         document.documentElement.setAttribute('data-brand-palette', paletteMeta.id);
         document.body.setAttribute('data-brand-palette', paletteMeta.id);
 

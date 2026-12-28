@@ -55,6 +55,7 @@
           if (isDark) {
             document.documentElement.classList.add('theme-dark');
           }
+          document.documentElement.style.backgroundColor = isDark ? '#0e1116' : '#f1f2f3';
           var themeMeta = document.querySelector('meta[name="theme-color"]');
           if (themeMeta) {
             themeMeta.setAttribute(

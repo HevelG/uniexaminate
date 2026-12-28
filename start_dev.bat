@@ -27,6 +27,7 @@ rem Limpiar variables globales que causan conflicto de versiones en .venv
 set "PYTHONHOME="
 set "PYTHONPATH="
 set "VITE_API_BASE_URL=http://localhost:8000/api/v1"
+set "GOOGLE_OAUTH_CLIENT_ID=129335572382-37hniv77u2ogl5i8436b0ujl7b4bavpn.apps.googleusercontent.com"
 
 set "PYTHON_EXE=python"
 if exist "%BACKEND_PATH%\.venv\Scripts\python.exe" (
