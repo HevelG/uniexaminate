@@ -26,7 +26,7 @@ const setsEqual = (a, b) => {
     return true;
 };
 
-const CustomPDFViewer = ({ pdfUrl, initialPage = 1 }) => {
+const CustomPDFViewer = ({ pdfUrl, initialPage = 1, onInternalGuideLink = null }) => {
     const [numPages, setNumPages] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [pageInput, setPageInput] = useState('');
@@ -356,6 +356,29 @@ const CustomPDFViewer = ({ pdfUrl, initialPage = 1 }) => {
         [scrollToPage]
     );
 
+    const handleAnnotationClickCapture = useCallback(
+        (event) => {
+            if (!onInternalGuideLink) return;
+            const anchor = event.target?.closest?.('a[href]');
+            if (!anchor) return;
+            const href = anchor.getAttribute('href') || '';
+            if (
+                href.startsWith('https://guias.uniexaminate.mx/') ||
+                href.startsWith('http://guias.uniexaminate.mx/') ||
+                href.startsWith('/guias/')
+            ) {
+                event.preventDefault();
+                event.stopPropagation();
+                const stripped = href.replace(/^https?:\/\/guias\.uniexaminate\.mx/i, '');
+                const normalized = stripped.startsWith('/guias/')
+                    ? stripped
+                    : `/guias/${stripped.replace(/^\/+/, '')}`;
+                onInternalGuideLink(normalized);
+            }
+        },
+        [onInternalGuideLink]
+    );
+
     const onDocumentLoadSuccess = ({ numPages: loadedPages }) => {
         const safeInitial = Math.max(1, Math.min(loadedPages, Math.floor(Number(initialPage) || 1)));
         if (safeInitial > 1) {
@@ -601,7 +624,7 @@ const CustomPDFViewer = ({ pdfUrl, initialPage = 1 }) => {
                     </div>
                 ) : (
                     <ErrorBoundary key={`${protectedUrl}_${reloadTick}`}>
-                        <div className="w-fit mx-auto flex flex-col items-center">
+                        <div className="w-fit mx-auto flex flex-col items-center" onClickCapture={handleAnnotationClickCapture}>
                             <Document
                                 file={pdfFileSource}
                                 onLoadSuccess={onDocumentLoadSuccess}

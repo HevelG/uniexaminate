@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { BookOpen, FileText } from 'lucide-react';
 import CustomPDFViewer from './CustomPDFViewer';
-import { getSubjectGuideResource } from '../data/knowledgeAreas';
+import { getAreaResources, getSubjectGuideResource, resolveGuideLinkTarget } from '../data/knowledgeAreas';
 
 /**
  * Modal visor de guías PDF de UniEXAMínate.
@@ -22,10 +22,12 @@ const GuidePdfModal = ({ resource, area, areaResources, onSelectResource, onClos
 
     if (!resource) return null;
 
+    const generalGuide = areaResources?.generalGuide?.pdfUrl ? areaResources.generalGuide : null;
     const fullGuide = areaResources?.guides?.find((g) => g.id === 'guia-area' && g.pdfUrl);
     const fullBib = areaResources?.references?.find((r) => r.id === 'bib-area' && r.pdfUrl);
     const subjects = area?.subjects || [];
     const isExani2 = area?.universityId === 'exani2' || String(resource.pdfUrl || '').includes('exani-ii');
+    const usesThreeTierGuides = Boolean(generalGuide);
 
     const activeSubjectValue = resource.id?.startsWith('subj-') ? resource.id.replace('subj-', '') : '';
 
@@ -60,6 +62,37 @@ const GuidePdfModal = ({ resource, area, areaResources, onSelectResource, onClos
 
                     {areaResources?.hasCompiledGuides && (
                         <div className="guide-pdf-modal__switcher" aria-label="Documentos del área">
+                            {generalGuide && (
+                                <button
+                                    type="button"
+                                    className={`guide-pdf-modal__pill ${
+                                        resource.id === generalGuide.id
+                                            ? 'is-active !text-white'
+                                            : '!border-black/15 dark:!border-white/20 !text-[var(--sph-text-primary)] hover:!border-[var(--sph-accent)]'
+                                    }`}
+                                    style={
+                                        resource.id === generalGuide.id
+                                            ? {
+                                                  backgroundColor: 'var(--sph-button-bg)',
+                                                  borderColor: 'var(--sph-button-bg)',
+                                                  color: '#ffffff',
+                                              }
+                                            : undefined
+                                    }
+                                    onClick={() =>
+                                        onSelectResource({
+                                            id: generalGuide.id,
+                                            title: generalGuide.title,
+                                            pdfUrl: generalGuide.pdfUrl,
+                                            fileName: generalGuide.fileName,
+                                        })
+                                    }
+                                >
+                                    <BookOpen size={14} />
+                                    <span>Guía General</span>
+                                </button>
+                            )}
+
                             {fullGuide && (
                                 <button
                                     type="button"
@@ -86,8 +119,8 @@ const GuidePdfModal = ({ resource, area, areaResources, onSelectResource, onClos
                                         })
                                     }
                                 >
-                                    <BookOpen size={14} />
-                                    <span>Guía Completa</span>
+                                    <FileText size={14} />
+                                    <span>{usesThreeTierGuides ? 'Guía del Área' : 'Guía Completa'}</span>
                                 </button>
                             )}
 
@@ -123,7 +156,7 @@ const GuidePdfModal = ({ resource, area, areaResources, onSelectResource, onClos
 
                             <select
                                 className="guide-pdf-modal__select !border-black/15 dark:!border-white/20 focus:!border-[var(--sph-accent)] focus:outline-none"
-                                aria-label="Abrir ficha por asignatura"
+                                aria-label="Abrir guía por materia"
                                 value={activeSubjectValue}
                                 onChange={(e) => {
                                     const subj = subjects.find((s) => s.id === e.target.value);
@@ -134,7 +167,7 @@ const GuidePdfModal = ({ resource, area, areaResources, onSelectResource, onClos
                                 }}
                             >
                                 <option value="">
-                                    {isExani2 ? 'Ir a ficha o módulo...' : 'Ir a ficha de asignatura...'}
+                                    {usesThreeTierGuides ? 'Ir a Guía por Materia...' : 'Ir a ficha de asignatura...'}
                                 </option>
                                 {subjects.map((subj) => (
                                     <option key={subj.id} value={subj.id}>
@@ -147,7 +180,24 @@ const GuidePdfModal = ({ resource, area, areaResources, onSelectResource, onClos
                 </div>
 
                 <div className="guide-pdf-modal__body !border-black/15 dark:!border-white/15">
-                    <CustomPDFViewer pdfUrl={resource.pdfUrl} initialPage={resource.initialPage || 1} />
+                    <CustomPDFViewer
+                        pdfUrl={resource.pdfUrl}
+                        initialPage={resource.initialPage || 1}
+                        onInternalGuideLink={(targetPath) => {
+                            const target = resolveGuideLinkTarget(targetPath, area);
+                            if (!target) return;
+                            if (target.targetArea) {
+                                onSelectResource(target, {
+                                    universityId: target.targetArea.universityId,
+                                    areaId: target.targetArea.id,
+                                    area: target.targetArea,
+                                    areaResources: getAreaResources(target.targetArea),
+                                });
+                                return;
+                            }
+                            onSelectResource(target);
+                        }}
+                    />
                 </div>
             </div>
         </div>

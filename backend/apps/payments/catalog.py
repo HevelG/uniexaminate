@@ -206,6 +206,10 @@ def user_has_full_vip_access(user) -> bool:
 def resolve_guide_folder_scope(folder_name: str):
     """Maps a folder under backend/private_guias/ to (university_id, area_id_or_none)."""
     folder = (folder_name or "").strip().lower()
+    if folder == "unam":
+        return ("unam", None)
+    if folder == "ipn":
+        return ("ipn", None)
     if folder in ROUTE_CATALOG["unam"]["areas"]:
         return ("unam", folder)
     if folder in ROUTE_CATALOG["ipn"]["areas"]:

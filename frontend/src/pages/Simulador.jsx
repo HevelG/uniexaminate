@@ -531,6 +531,7 @@ const SubjectDropdown = ({
     const activeGuideSubject =
         activeGuideArea.subjects.find((subj) => subj.id === selectedGuideSubjectId) || null;
     const activeGuideSubjectPdf = getSubjectGuideResource(activeGuideArea, activeGuideSubject);
+    const primaryGeneralResource = activeGuideResources.generalGuide || null;
     const primaryGuideResource = activeGuideResources.guides?.[0] || null;
     const primaryBibResource = activeGuideResources.references?.[0] || null;
     const selectedGuideSubjectTopics = activeGuideSubject
@@ -1236,65 +1237,128 @@ const SubjectDropdown = ({
 
                                 {/* 3 Recursos directos en cuadrícula de 3 columnas */}
                                 <div className="propedeutico-modes propedeutico-modes--three">
-                                    <div
-                                        data-proximity-glow
-                                        data-proximity-radius="230"
-                                        className="propedeutico-mode-box proximity-border-glow"
-                                        style={ui.modeBoxStyle}
-                                    >
-                                        <div>
-                                            <div className="propedeutico-mode-box__top">
-                                                <h3 className="propedeutico-mode-box__title">Guía de Estudio</h3>
-                                                <FileText
-                                                    size={18}
-                                                    className="propedeutico-mode-box__icon"
-                                                    style={{ color: 'var(--sph-primary)' }}
-                                                />
+                                    {primaryGeneralResource ? (
+                                        <>
+                                            <div
+                                                data-proximity-glow
+                                                data-proximity-radius="230"
+                                                className="propedeutico-mode-box proximity-border-glow"
+                                                style={ui.modeBoxStyle}
+                                            >
+                                                <div>
+                                                    <div className="propedeutico-mode-box__top">
+                                                        <h3 className="propedeutico-mode-box__title">Guía General</h3>
+                                                        <BookOpen
+                                                            size={18}
+                                                            className="propedeutico-mode-box__icon"
+                                                            style={{ color: 'var(--sph-primary)' }}
+                                                        />
+                                                    </div>
+                                                    <p>{primaryGeneralResource.detail}</p>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    disabled={!primaryGeneralResource?.pdfUrl}
+                                                    className="button propedeutico-mode-cta"
+                                                    onClick={() => openActiveRoutePdf(primaryGeneralResource)}
+                                                >
+                                                    <span>Abrir Guía General</span>
+                                                </button>
                                             </div>
-                                            <p>
-                                                {primaryGuideResource?.detail ||
-                                                    `Temario oficial por unidades y desarrollo conceptual para ${activeGuideArea.shortTitle}.`}
-                                            </p>
-                                        </div>
-                                        <button
-                                            type="button"
-                                            disabled={!primaryGuideResource?.pdfUrl}
-                                            className="button propedeutico-mode-cta"
-                                            onClick={() => openActiveRoutePdf(primaryGuideResource)}
-                                        >
-                                            <span>Abrir Guía PDF</span>
-                                        </button>
-                                    </div>
 
-                                    <div
-                                        data-proximity-glow
-                                        data-proximity-radius="230"
-                                        className="propedeutico-mode-box proximity-border-glow"
-                                        style={ui.modeBoxStyle}
-                                    >
-                                        <div>
-                                            <div className="propedeutico-mode-box__top">
-                                                <h3 className="propedeutico-mode-box__title">Bibliografía Recomendada</h3>
-                                                <BookOpen
-                                                    size={18}
-                                                    className="propedeutico-mode-box__icon"
-                                                    style={{ color: 'var(--sph-primary)' }}
-                                                />
+                                            <div
+                                                data-proximity-glow
+                                                data-proximity-radius="230"
+                                                className="propedeutico-mode-box proximity-border-glow"
+                                                style={ui.modeBoxStyle}
+                                            >
+                                                <div>
+                                                    <div className="propedeutico-mode-box__top">
+                                                        <h3 className="propedeutico-mode-box__title">Guía del Área</h3>
+                                                        <FileText
+                                                            size={18}
+                                                            className="propedeutico-mode-box__icon"
+                                                            style={{ color: 'var(--sph-primary)' }}
+                                                        />
+                                                    </div>
+                                                    <p>
+                                                        {primaryGuideResource?.detail ||
+                                                            `Ponderación exacta, presupuesto de tiempo y mapa de materias para ${activeGuideArea.shortTitle}.`}
+                                                    </p>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    disabled={!primaryGuideResource?.pdfUrl}
+                                                    className="button propedeutico-mode-cta"
+                                                    onClick={() => openActiveRoutePdf(primaryGuideResource)}
+                                                >
+                                                    <span>Abrir Guía del Área</span>
+                                                </button>
                                             </div>
-                                            <p>
-                                                {primaryBibResource?.detail ||
-                                                    `Obras clave y fuentes académicas de referencia para profundizar en los temas de ${activeGuideArea.shortTitle}.`}
-                                            </p>
-                                        </div>
-                                        <button
-                                            type="button"
-                                            disabled={!primaryBibResource?.pdfUrl}
-                                            className="button propedeutico-mode-cta"
-                                            onClick={() => openActiveRoutePdf(primaryBibResource)}
-                                        >
-                                            <span>Abrir Bibliografía PDF</span>
-                                        </button>
-                                    </div>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <div
+                                                data-proximity-glow
+                                                data-proximity-radius="230"
+                                                className="propedeutico-mode-box proximity-border-glow"
+                                                style={ui.modeBoxStyle}
+                                            >
+                                                <div>
+                                                    <div className="propedeutico-mode-box__top">
+                                                        <h3 className="propedeutico-mode-box__title">Guía de Estudio</h3>
+                                                        <FileText
+                                                            size={18}
+                                                            className="propedeutico-mode-box__icon"
+                                                            style={{ color: 'var(--sph-primary)' }}
+                                                        />
+                                                    </div>
+                                                    <p>
+                                                        {primaryGuideResource?.detail ||
+                                                            `Temario oficial por unidades y desarrollo conceptual para ${activeGuideArea.shortTitle}.`}
+                                                    </p>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    disabled={!primaryGuideResource?.pdfUrl}
+                                                    className="button propedeutico-mode-cta"
+                                                    onClick={() => openActiveRoutePdf(primaryGuideResource)}
+                                                >
+                                                    <span>Abrir Guía PDF</span>
+                                                </button>
+                                            </div>
+
+                                            <div
+                                                data-proximity-glow
+                                                data-proximity-radius="230"
+                                                className="propedeutico-mode-box proximity-border-glow"
+                                                style={ui.modeBoxStyle}
+                                            >
+                                                <div>
+                                                    <div className="propedeutico-mode-box__top">
+                                                        <h3 className="propedeutico-mode-box__title">Bibliografía Recomendada</h3>
+                                                        <BookOpen
+                                                            size={18}
+                                                            className="propedeutico-mode-box__icon"
+                                                            style={{ color: 'var(--sph-primary)' }}
+                                                        />
+                                                    </div>
+                                                    <p>
+                                                        {primaryBibResource?.detail ||
+                                                            `Obras clave y fuentes académicas de referencia para profundizar en los temas de ${activeGuideArea.shortTitle}.`}
+                                                    </p>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    disabled={!primaryBibResource?.pdfUrl}
+                                                    className="button propedeutico-mode-cta"
+                                                    onClick={() => openActiveRoutePdf(primaryBibResource)}
+                                                >
+                                                    <span>Abrir Bibliografía PDF</span>
+                                                </button>
+                                            </div>
+                                        </>
+                                    )}
 
                                     <div
                                         ref={syllabusBoxRef}
@@ -1314,7 +1378,9 @@ const SubjectDropdown = ({
                                     >
                                         <div>
                                             <div className="propedeutico-mode-box__top">
-                                                <h3 className="propedeutico-mode-box__title">Fichas por Asignatura</h3>
+                                                <h3 className="propedeutico-mode-box__title">
+                                                    {primaryGeneralResource ? 'Guía por Materia' : 'Fichas por Asignatura'}
+                                                </h3>
                                                 <Target
                                                     size={18}
                                                     className="propedeutico-mode-box__icon"
@@ -1329,11 +1395,13 @@ const SubjectDropdown = ({
                                                     isOpen={isSyllabusDropdownOpen}
                                                     onToggleOpen={setIsSyllabusDropdownOpen}
                                                     isDark={isDark}
-                                                    ariaLabel={`Elegir asignatura de ${activeGuideArea.shortTitle} para ver ficha PDF`}
+                                                    ariaLabel={`Elegir materia de ${activeGuideArea.shortTitle} para abrir Guía PDF`}
                                                 />
                                             </div>
                                             <p>
-                                                Elige una asignatura para revisar sus ejes oficiales del temario y abrir su ficha PDF individual.
+                                                {primaryGeneralResource
+                                                    ? 'Elige una asignatura o módulo para revisar su temario oficial y abrir su Guía PDF con desarrollo conceptual y bibliografía por tema.'
+                                                    : 'Elige una asignatura para revisar sus ejes oficiales del temario y abrir su ficha PDF individual.'}
                                             </p>
                                         </div>
                                         <button
@@ -1342,7 +1410,7 @@ const SubjectDropdown = ({
                                             className="button propedeutico-mode-cta"
                                             onClick={() => openActiveRoutePdf(activeGuideSubjectPdf)}
                                         >
-                                            <span>Abrir Ficha PDF</span>
+                                            <span>{primaryGeneralResource ? 'Abrir Guía de Materia' : 'Abrir Ficha PDF'}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -1516,17 +1584,18 @@ const SubjectDropdown = ({
                         resource={activePdfResource}
                         area={activePdfRoute?.area || activeGuideArea}
                         areaResources={activePdfRoute?.areaResources || activeGuideResources}
-                        onSelectResource={(nextItem) =>
+                        onSelectResource={(nextItem, nextRouteOverride = null) =>
                             openResourceInPdfModal(
                                 nextItem,
-                                activePdfRoute
-                                    ? {
-                                          universityId: activePdfRoute.universityId,
-                                          areaId: activePdfRoute.area?.id,
-                                          area: activePdfRoute.area,
-                                          areaResources: activePdfRoute.areaResources,
-                                      }
-                                    : null
+                                nextRouteOverride ||
+                                    (activePdfRoute
+                                        ? {
+                                              universityId: activePdfRoute.universityId,
+                                              areaId: activePdfRoute.area?.id,
+                                              area: activePdfRoute.area,
+                                              areaResources: activePdfRoute.areaResources,
+                                          }
+                                        : null)
                             )
                         }
                         onClose={() => {

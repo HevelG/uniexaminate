@@ -177,39 +177,39 @@ const AREA_SUPPORT_GUIDE = {
 
 const AREA_PDF_RESOURCES = {
     'area-1': {
+        generalUrl: '/guias/unam/Guia_General_UNAM.pdf',
+        generalFileName: 'Guia_General_UniEXAMinate_UNAM.pdf',
+        generalBadge: 'PDF v3.0 · General',
         guideUrl: '/guias/area-1/Guia_Estudio_Area_I.pdf',
-        guideFileName: 'Guia_Estudio_UniEXAMinate_Area_I.pdf',
-        guideBadge: 'PDF · 69 págs.',
-        bibliographyUrl: '/guias/area-1/Bibliografia_Area_I.pdf',
-        bibliographyFileName: 'Bibliografia_Recomendada_UniEXAMinate_Area_I.pdf',
-        bibliographyBadge: 'PDF · 30 págs.',
+        guideFileName: 'Guia_Area_UniEXAMinate_UNAM_Area_I.pdf',
+        guideBadge: 'PDF v3.0 · Área',
         subjectBasePath: '/guias/area-1/materias',
     },
     'area-2': {
+        generalUrl: '/guias/unam/Guia_General_UNAM.pdf',
+        generalFileName: 'Guia_General_UniEXAMinate_UNAM.pdf',
+        generalBadge: 'PDF v3.0 · General',
         guideUrl: '/guias/area-2/Guia_Estudio_Area_II.pdf',
-        guideFileName: 'Guia_Estudio_UniEXAMinate_Area_II.pdf',
-        guideBadge: 'PDF · 70 págs.',
-        bibliographyUrl: '/guias/area-2/Bibliografia_Area_II.pdf',
-        bibliographyFileName: 'Bibliografia_Recomendada_UniEXAMinate_Area_II.pdf',
-        bibliographyBadge: 'PDF · 30 págs.',
+        guideFileName: 'Guia_Area_UniEXAMinate_UNAM_Area_II.pdf',
+        guideBadge: 'PDF v3.0 · Área',
         subjectBasePath: '/guias/area-2/materias',
     },
     'area-3': {
+        generalUrl: '/guias/unam/Guia_General_UNAM.pdf',
+        generalFileName: 'Guia_General_UniEXAMinate_UNAM.pdf',
+        generalBadge: 'PDF v3.0 · General',
         guideUrl: '/guias/area-3/Guia_Estudio_Area_III.pdf',
-        guideFileName: 'Guia_Estudio_UniEXAMinate_Area_III.pdf',
-        guideBadge: 'PDF · 69 págs.',
-        bibliographyUrl: '/guias/area-3/Bibliografia_Area_III.pdf',
-        bibliographyFileName: 'Bibliografia_Recomendada_UniEXAMinate_Area_III.pdf',
-        bibliographyBadge: 'PDF · 30 págs.',
+        guideFileName: 'Guia_Area_UniEXAMinate_UNAM_Area_III.pdf',
+        guideBadge: 'PDF v3.0 · Área',
         subjectBasePath: '/guias/area-3/materias',
     },
     'area-4': {
+        generalUrl: '/guias/unam/Guia_General_UNAM.pdf',
+        generalFileName: 'Guia_General_UniEXAMinate_UNAM.pdf',
+        generalBadge: 'PDF v3.0 · General',
         guideUrl: '/guias/area-4/Guia_Estudio_Area_IV.pdf',
-        guideFileName: 'Guia_Estudio_UniEXAMinate_Area_IV.pdf',
-        guideBadge: 'PDF · 76 págs.',
-        bibliographyUrl: '/guias/area-4/Bibliografia_Area_IV.pdf',
-        bibliographyFileName: 'Bibliografia_Recomendada_UniEXAMinate_Area_IV.pdf',
-        bibliographyBadge: 'PDF · 33 págs.',
+        guideFileName: 'Guia_Area_UniEXAMinate_UNAM_Area_IV.pdf',
+        guideBadge: 'PDF v3.0 · Área',
         subjectBasePath: '/guias/area-4/materias',
     },
 };
@@ -224,7 +224,7 @@ export const getSubjectGuideResource = (area, subject) => {
         title: `${subject.name} · ${area.shortBadge || area.number}`,
         pdfUrl: `${config.subjectBasePath}/${subject.id}.pdf`,
         fileName: `Guia_${area.id}_${subject.id}.pdf`,
-        badge: 'Ficha PDF',
+        badge: config?.generalUrl ? 'Guía por Materia' : 'Ficha PDF',
     };
 };
 
@@ -261,13 +261,39 @@ export const getAreaResources = (area) => {
                 actionKind: 'open-guide',
             };
 
+    const isThreeTier = Boolean(pdfConfig?.generalUrl);
+
     return {
         hasCompiledGuides: Boolean(pdfConfig),
+        generalGuide: pdfConfig?.generalUrl
+            ? {
+                  id: 'guia-general',
+                  title: isExani
+                      ? 'Guía General · EXANI-II'
+                      : isIpn
+                        ? 'Guía General · IPN'
+                        : 'Guía General · UNAM',
+                  detail: isExani
+                      ? 'Reglas oficiales CENEVAL, estructura de 138 evaluables + 30 Inglés B1, catálogo de 18 módulos y uso del simulador.'
+                      : isIpn
+                        ? 'Reglas oficiales del examen IPN (140 reactivos en 180 min), equivalencia 120, mapa de las 3 áreas y estrategia de dos pasadas.'
+                        : 'Reglas oficiales UNAM (120 reactivos en 180 min), diferencias entre Áreas I–IV, vías de ingreso y estrategia de examen.',
+                  badge: pdfConfig.generalBadge || 'Guía General',
+                  pdfUrl: pdfConfig.generalUrl,
+                  fileName: pdfConfig.generalFileName || null,
+              }
+            : null,
         guides: [
             {
                 id: 'guia-area',
-                title: `Guía de Estudio · ${area.shortBadge || area.number}`,
-                detail: `Temario oficial por unidades y bibliografía para ${area.shortTitle}.`,
+                title: isThreeTier
+                    ? `Guía del Área · ${area.shortTitle}`
+                    : `Guía de Estudio · ${area.shortBadge || area.number}`,
+                detail: isExani
+                    ? `Ponderación exacta de ${area.shortTitle}, presupuesto de 270 min, diferenciadores del perfil y mapa interactivo de materias.`
+                    : isThreeTier
+                      ? `Ponderación por materia, presupuesto de 180 min, diferenciadores de ${area.shortBadge || area.number} y mapa interactivo hacia cada Guía por Materia.`
+                      : `Temario oficial por unidades y bibliografía para ${area.shortTitle}.`,
                 badge: pdfConfig ? pdfConfig.guideBadge : 'Guía Digital',
                 pdfUrl: pdfConfig?.guideUrl || null,
                 fileName: pdfConfig?.guideFileName || null,
@@ -280,18 +306,22 @@ export const getAreaResources = (area) => {
             thirdGuideItem,
         ],
         references: [
-            {
-                id: 'bib-area',
-                title: isIpn
-                    ? `Bibliografía y Respaldo · ${area.shortBadge || area.number}`
-                    : `Bibliografía Recomendada · ${area.shortBadge || area.number}`,
-                detail: isIpn
-                    ? 'Alcance de fuente gratuita del IPN más obras conceptuales de respaldo verificadas con alertas en rojo.'
-                    : `Obras clave y fuentes académicas de referencia para profundizar en los temas de ${area.shortTitle}.`,
-                badge: pdfConfig ? pdfConfig.bibliographyBadge : 'Bibliografía Base',
-                pdfUrl: pdfConfig?.bibliographyUrl || null,
-                fileName: pdfConfig?.bibliographyFileName || null,
-            },
+            ...(pdfConfig?.bibliographyUrl
+                ? [
+                      {
+                          id: 'bib-area',
+                          title: isIpn
+                              ? `Bibliografía y Respaldo · ${area.shortBadge || area.number}`
+                              : `Bibliografía Recomendada · ${area.shortBadge || area.number}`,
+                          detail: isIpn
+                              ? 'Alcance de fuente gratuita del IPN más obras conceptuales de respaldo verificadas con alertas en rojo.'
+                              : `Obras clave y fuentes académicas de referencia para profundizar en los temas de ${area.shortTitle}.`,
+                          badge: pdfConfig.bibliographyBadge || 'Bibliografía Base',
+                          pdfUrl: pdfConfig.bibliographyUrl,
+                          fileName: pdfConfig.bibliographyFileName || null,
+                      },
+                  ]
+                : []),
             {
                 id: 'err-practica',
                 title: 'Retroalimentación por Tema y Soluciones',
@@ -593,22 +623,22 @@ export const GUIDE_UNIVERSITIES = [
         id: 'unam',
         label: 'UNAM',
         fullName: 'Universidad Nacional Autónoma de México',
-        meta: '4 áreas · 120 reactivos · 45 PDFs',
-        description: 'Guías completas, compendios bibliográficos y fichas por asignatura calibradas para Área I–IV.',
+        meta: '4 áreas · 120 reactivos · Guía General + Áreas + Materias',
+        description: 'Guía General UNAM, 4 Guías del Área y Guías por Materia con desarrollo paso a paso y bibliografía por tema.',
     },
     {
         id: 'ipn',
         label: 'IPN',
         fullName: 'Instituto Politécnico Nacional',
-        meta: '3 áreas · 140 reactivos · 30 PDFs',
-        description: 'Temario oficial vigente por área (IyCFM, CMB y CSA), incluida Física diferenciada y respaldo conceptual.',
+        meta: '3 áreas · 140 reactivos · Guía General + Áreas + Materias',
+        description: 'Guía General IPN, 3 Guías del Área (IyCFM, CMB y CSA) y Guías por Materia con Física diferenciada por perfil.',
     },
     {
         id: 'exani2',
         label: 'EXANI-II',
         fullName: 'Ceneval · Admisión Educación Superior',
-        meta: 'Tronco transversal + 4 perfiles · 6 PDFs',
-        description: 'Cobertura del Tronco Transversal (90 reactivos transversales + 30 de Inglés diagnóstico) y mapa de módulos específicos.',
+        meta: '4 perfiles · 25 PDFs (General + Áreas + Materias)',
+        description: 'Guía General EXANI-II, 4 Guías por Área según carrera y 20 Guías por Materia (Tronco Transversal + 16 módulos específicos).',
     },
 ];
 
@@ -771,12 +801,12 @@ const IPN_PDF_META = {
             'Orientada a ingenierías (ESIME, ESIA, ESIQIE, UPIITA, ESCOM) y Física/Matemáticas (ESFM). Integra Matemáticas con Cálculo, Química I–IV y Física para ICFM.',
         careersSummary: ['ESIME', 'ESIA', 'ESIQIE', 'UPIITA', 'ESCOM', 'ESFM'],
         totalLabel: '140 reactivos oficiales · Simulador 120',
+        generalUrl: '/guias/ipn/Guia_General_IPN.pdf',
+        generalFileName: 'Guia_General_UniEXAMinate_IPN.pdf',
+        generalBadge: 'PDF v3.0 · General',
         guideUrl: '/guias/ipn-iycfm/Guia_Estudio_IPN_IyCFM.pdf',
-        guideFileName: 'Guia_Estudio_UniEXAMinate_IPN_IyCFM.pdf',
-        guideBadge: 'PDF · 42 págs.',
-        bibliographyUrl: '/guias/ipn-iycfm/Bibliografia_IPN_IyCFM.pdf',
-        bibliographyFileName: 'Bibliografia_Respaldo_UniEXAMinate_IPN_IyCFM.pdf',
-        bibliographyBadge: 'PDF · 14 págs.',
+        guideFileName: 'Guia_Area_UniEXAMinate_IPN_IyCFM.pdf',
+        guideBadge: 'PDF v3.0 · Área',
         subjectBasePath: '/guias/ipn-iycfm/materias',
         supportCard: {
             title: 'Programa Diferenciado · Física para ICFM',
@@ -804,12 +834,12 @@ const IPN_PDF_META = {
             'Orientada a Medicina, Homeopatía, Odontología, Enfermería, Nutrición y Ciencias Biológicas (ESM, ENMH, CICS, ENCB). Refuerza Biología, Química y Física para CMB.',
         careersSummary: ['ESM', 'ENMH', 'CICS Medicina', 'ENCB', 'Enfermería'],
         totalLabel: '140 reactivos oficiales · Simulador 120',
+        generalUrl: '/guias/ipn/Guia_General_IPN.pdf',
+        generalFileName: 'Guia_General_UniEXAMinate_IPN.pdf',
+        generalBadge: 'PDF v3.0 · General',
         guideUrl: '/guias/ipn-cmb/Guia_Estudio_IPN_CMB.pdf',
-        guideFileName: 'Guia_Estudio_UniEXAMinate_IPN_CMB.pdf',
-        guideBadge: 'PDF · 41 págs.',
-        bibliographyUrl: '/guias/ipn-cmb/Bibliografia_IPN_CMB.pdf',
-        bibliographyFileName: 'Bibliografia_Respaldo_UniEXAMinate_IPN_CMB.pdf',
-        bibliographyBadge: 'PDF · 14 págs.',
+        guideFileName: 'Guia_Area_UniEXAMinate_IPN_CMB.pdf',
+        guideBadge: 'PDF v3.0 · Área',
         subjectBasePath: '/guias/ipn-cmb/materias',
         supportCard: {
             title: 'Programa Diferenciado · Física para CMB',
@@ -837,12 +867,12 @@ const IPN_PDF_META = {
             'Orientada a Contaduría, Negocios Internacionales, Economía, Turismo y Psicología/Trabajo Social en CICS (ESCA, ESE, EST, CICS-UST). Mayor énfasis en Escrita e Historia.',
         careersSummary: ['ESCA', 'ESE Economía', 'EST Turismo', 'CICS Psicología'],
         totalLabel: '140 reactivos oficiales · Simulador 120',
+        generalUrl: '/guias/ipn/Guia_General_IPN.pdf',
+        generalFileName: 'Guia_General_UniEXAMinate_IPN.pdf',
+        generalBadge: 'PDF v3.0 · General',
         guideUrl: '/guias/ipn-csa/Guia_Estudio_IPN_CSA.pdf',
-        guideFileName: 'Guia_Estudio_UniEXAMinate_IPN_CSA.pdf',
-        guideBadge: 'PDF · 40 págs.',
-        bibliographyUrl: '/guias/ipn-csa/Bibliografia_IPN_CSA.pdf',
-        bibliographyFileName: 'Bibliografia_Respaldo_UniEXAMinate_IPN_CSA.pdf',
-        bibliographyBadge: 'PDF · 13 págs.',
+        guideFileName: 'Guia_Area_UniEXAMinate_IPN_CSA.pdf',
+        guideBadge: 'PDF v3.0 · Área',
         subjectBasePath: '/guias/ipn-csa/materias',
         supportCard: {
             title: 'Programa Diferenciado · Física para CSA',
@@ -864,36 +894,44 @@ const IPN_PDF_META = {
 
 const EXANI2_PROFILE_DETAILS = {
     'exani2-ing': {
+        slug: 'ingenierias-exactas',
         shortTitle: 'Ingenierías y Exactas',
-        title: 'EXANI-II · Tronco Transversal + Perfil Ingenierías y Exactas',
+        title: 'EXANI-II · Perfil Ingenierías y Exactas',
         description:
-            'Prepara los 90 reactivos del Tronco Transversal obligatorio (65.22 % del puntaje global) e Inglés B1 para ingenierías, computación, arquitectura y ciencias exactas.',
+            'Prepara los 90 reactivos del Tronco Transversal obligatorio (65.22 % del puntaje global), Cálculo + Física (34.78 %) e Inglés B1 para ingenierías, computación, arquitectura y ciencias exactas.',
         careersSummary: ['Ingenierías', 'Sistemas / IA', 'Arquitectura'],
         profileModules: ['Cálculo Diferencial e Integral (24 reactivos)', 'Física (24 reactivos)'],
+        priorityIds: ['pensamiento-matematico', 'comprension-lectora', 'redaccion-indirecta', 'calculo', 'fisica', 'ingles-diagnostico', 'aritmetica', 'quimica', 'probabilidad-estadistica'],
     },
     'exani2-salud': {
+        slug: 'ciencias-salud',
         shortTitle: 'Ciencias de la Salud',
-        title: 'EXANI-II · Tronco Transversal + Perfil Ciencias de la Salud',
+        title: 'EXANI-II · Perfil Ciencias de la Salud',
         description:
-            'Cubre al 100 % el Tronco Transversal e Inglés diagnóstico B1 para Medicina, Enfermería, Odontología, Nutrición y Psicología.',
+            'Cubre el Tronco Transversal (90 reactivos) y Premedicina (48) o Biología + Ciencias de la Salud e Inglés B1 para Medicina, Enfermería, Odontología, Nutrición y Psicología.',
         careersSummary: ['Medicina', 'Enfermería', 'Psicología'],
         profileModules: ['Premedicina (módulo único de 48 reactivos) o Biología + Ciencias de la Salud'],
+        priorityIds: ['premedicina', 'comprension-lectora', 'redaccion-indirecta', 'pensamiento-matematico', 'ingles-diagnostico', 'biologia', 'ciencias-salud', 'quimica', 'psicologia'],
     },
     'exani2-sociales': {
+        slug: 'economico-administrativa',
         shortTitle: 'Económico-Administrativa',
-        title: 'EXANI-II · Tronco Transversal + Perfil Económico-Administrativo',
+        title: 'EXANI-II · Perfil Económico-Administrativo',
         description:
-            'Domina Comprensión lectora, Redacción indirecta y Pensamiento matemático (90 reactivos globales) para Administración, Derecho, Contaduría y Economía.',
+            'Domina el Tronco Transversal (90 reactivos) y Administración + Economía / Derecho e Inglés B1 para Administración, Derecho, Contaduría, Economía y Negocios.',
         careersSummary: ['Administración', 'Derecho', 'Economía'],
         profileModules: ['Administración (24 reactivos)', 'Economía / Derecho (24 reactivos)'],
+        priorityIds: ['comprension-lectora', 'redaccion-indirecta', 'pensamiento-matematico', 'administracion', 'economia', 'ingles-diagnostico', 'derecho', 'matematicas-financieras', 'probabilidad-estadistica', 'historia', 'psicologia'],
     },
     'exani2-humanidades': {
+        slug: 'humanidades-artes',
         shortTitle: 'Humanidades y Artes',
-        title: 'EXANI-II · Tronco Transversal + Perfil Humanidades y Artes',
+        title: 'EXANI-II · Perfil Humanidades y Artes',
         description:
-            'Consolida habilidades verbales, argumentación escrita, razonamiento matemático e Inglés B1 para Pedagogía, Comunicación, Diseño y Letras.',
+            'Consolida el Tronco Transversal (90 reactivos), Literatura + Filosofía e Inglés B1 para Pedagogía, Comunicación, Diseño, Historia y Letras.',
         careersSummary: ['Pedagogía', 'Diseño', 'Letras'],
         profileModules: ['Literatura (24 reactivos)', 'Filosofía (24 reactivos)'],
+        priorityIds: ['comprension-lectora', 'redaccion-indirecta', 'pensamiento-matematico', 'literatura', 'filosofia', 'ingles-diagnostico', 'historia', 'psicologia', 'derecho'],
     },
 };
 
@@ -952,12 +990,12 @@ export const getGuideCatalogForUniversity = (universityId) => {
                 totalLabel: item.totalLabel,
                 ...getAreaAccentPalette(item.areaId),
                 pdfConfig: {
+                    generalUrl: item.generalUrl,
+                    generalFileName: item.generalFileName,
+                    generalBadge: item.generalBadge,
                     guideUrl: item.guideUrl,
                     guideFileName: item.guideFileName,
                     guideBadge: item.guideBadge,
-                    bibliographyUrl: item.bibliographyUrl,
-                    bibliographyFileName: item.bibliographyFileName,
-                    bibliographyBadge: item.bibliographyBadge,
                     subjectBasePath: item.subjectBasePath,
                 },
                 supportCard: item.supportCard,
@@ -968,12 +1006,18 @@ export const getGuideCatalogForUniversity = (universityId) => {
     }
 
     if (universityId === 'exani2') {
+        const subjectById = Object.fromEntries(EXANI2_SHARED_SUBJECTS.map((s) => [s.id, s]));
         return ['exani2-ing', 'exani2-salud', 'exani2-sociales', 'exani2-humanidades'].map((variantId) => {
             const profile = EXANI2_PROFILE_DETAILS[variantId];
+            const prioritySet = new Set(profile.priorityIds || []);
+            const orderedSubjects = [
+                ...(profile.priorityIds || []).map((id) => subjectById[id]).filter(Boolean),
+                ...EXANI2_SHARED_SUBJECTS.filter((s) => !prioritySet.has(s.id)),
+            ];
             return {
                 id: variantId,
                 universityId: 'exani2',
-                number: 'EXANI-II · Transversal',
+                number: 'EXANI-II',
                 shortBadge: `EXANI-II · ${profile.shortTitle}`,
                 shortTitle: profile.shortTitle,
                 title: profile.title,
@@ -983,20 +1027,20 @@ export const getGuideCatalogForUniversity = (universityId) => {
                 totalLabel: '138 con puntaje (90 transversales + 48 módulos) + 30 Inglés B1',
                 ...getAreaAccentPalette(variantId),
                 pdfConfig: {
-                    guideUrl: '/guias/exani-ii/Guia_Estudio_EXANI_II_Transversal.pdf',
-                    guideFileName: 'Guia_Estudio_UniEXAMinate_EXANI_II_Transversal.pdf',
-                    guideBadge: 'PDF · 21 págs.',
-                    bibliographyUrl: '/guias/exani-ii/Bibliografia_EXANI_II_Transversal.pdf',
-                    bibliographyFileName: 'Bibliografia_Recomendada_UniEXAMinate_EXANI_II.pdf',
-                    bibliographyBadge: 'PDF · 6 págs.',
+                    generalUrl: '/guias/exani-ii/Guia_General_EXANI_II.pdf',
+                    generalFileName: 'Guia_General_UniEXAMinate_EXANI_II.pdf',
+                    generalBadge: 'PDF v3.0 · General',
+                    guideUrl: `/guias/exani-ii/areas/${profile.slug}.pdf`,
+                    guideFileName: `Guia_Area_UniEXAMinate_EXANI_II_${profile.slug}.pdf`,
+                    guideBadge: 'PDF v3.0 · Área',
                     subjectBasePath: '/guias/exani-ii/materias',
                 },
                 supportCard: {
-                    title: 'Mapa de 18 Módulos Específicos y Tiempos',
-                    detail: 'Tabla oficial de los 18 módulos disciplinares de Ceneval y equivalencia de tiempo 270 vs 180 minutos.',
-                    badge: 'En Guía Transversal',
+                    title: 'Mapa de 18 Módulos y Tiempos',
+                    detail: 'Tabla oficial de los 18 módulos disciplinares de CENEVAL y dosificación en 270 minutos.',
+                    badge: 'Guía General y Área',
                 },
-                subjects: EXANI2_SHARED_SUBJECTS,
+                subjects: orderedSubjects,
                 examPreset: { examId: 'exani2', variantId },
             };
         });
@@ -1058,4 +1102,129 @@ export const getGuideSubjectTopics = (universityId, guideAreaId, subjectId) => {
         return EXANI2_TRANSVERSAL_TOPICS[subjectId] || EXANI2_SPECIFIC_TOPICS[subjectId] || [];
     }
     return getAreaSubjectTopics(guideAreaId, subjectId);
+};
+
+/**
+ * Resuelve enlaces internos cruzados generados dentro de los PDFs (Guía General, Áreas y Materias).
+ */
+export const resolveGuideLinkTarget = (rawPath, activeArea = null) => {
+    const clean = String(rawPath || '').trim().split(/[?#]/)[0];
+    if (!clean) return null;
+
+    if (clean === '/guias/exani-ii/Guia_General_EXANI_II.pdf') {
+        return {
+            id: 'guia-general',
+            title: 'Guía General · EXANI-II',
+            pdfUrl: '/guias/exani-ii/Guia_General_EXANI_II.pdf',
+            fileName: 'Guia_General_UniEXAMinate_EXANI_II.pdf',
+        };
+    }
+
+    if (clean === '/guias/unam/Guia_General_UNAM.pdf') {
+        return {
+            id: 'guia-general',
+            title: 'Guía General · UNAM',
+            pdfUrl: '/guias/unam/Guia_General_UNAM.pdf',
+            fileName: 'Guia_General_UniEXAMinate_UNAM.pdf',
+        };
+    }
+
+    if (clean === '/guias/ipn/Guia_General_IPN.pdf') {
+        return {
+            id: 'guia-general',
+            title: 'Guía General · IPN',
+            pdfUrl: '/guias/ipn/Guia_General_IPN.pdf',
+            fileName: 'Guia_General_UniEXAMinate_IPN.pdf',
+        };
+    }
+
+    const exaniAreaMatch = clean.match(/^\/guias\/exani-ii\/areas\/([a-z0-9-]+)\.pdf$/i);
+    if (exaniAreaMatch) {
+        const slug = exaniAreaMatch[1].toLowerCase();
+        const entry = Object.entries(EXANI2_PROFILE_DETAILS).find(([, p]) => p.slug === slug);
+        const areaName = entry ? entry[1].shortTitle : slug;
+        const catalog = getGuideCatalogForUniversity('exani2');
+        const matchedArea = entry ? catalog.find((a) => a.id === entry[0]) || null : null;
+        return {
+            id: 'guia-area',
+            title: `Guía del Área · ${areaName}`,
+            pdfUrl: clean,
+            fileName: `Guia_Area_UniEXAMinate_EXANI_II_${slug}.pdf`,
+            targetArea: matchedArea,
+        };
+    }
+
+    const exaniSubjMatch = clean.match(/^\/guias\/exani-ii\/materias\/([a-z0-9-]+)\.pdf$/i);
+    if (exaniSubjMatch) {
+        const subjId = exaniSubjMatch[1].toLowerCase();
+        const subj =
+            EXANI2_SHARED_SUBJECTS.find((s) => s.id === subjId) ||
+            activeArea?.subjects?.find((s) => s.id === subjId) || { id: subjId, name: subjId };
+        return {
+            id: `subj-${subj.id}`,
+            title: `${subj.name} · EXANI-II`,
+            pdfUrl: clean,
+            fileName: `Guia_exani2_${subj.id}.pdf`,
+        };
+    }
+
+    const unamAreaMatch = clean.match(/^\/guias\/(area-[1-4])\/Guia_Estudio_Area_(?:I|II|III|IV)\.pdf$/i);
+    if (unamAreaMatch) {
+        const areaId = unamAreaMatch[1].toLowerCase();
+        const catalog = getGuideCatalogForUniversity('unam');
+        const matchedArea = catalog.find((a) => a.id === areaId) || null;
+        return {
+            id: 'guia-area',
+            title: `Guía del Área · ${matchedArea?.shortTitle || areaId}`,
+            pdfUrl: clean,
+            fileName: matchedArea?.pdfConfig?.guideFileName || `Guia_${areaId}.pdf`,
+            targetArea: matchedArea,
+        };
+    }
+
+    const unamSubjMatch = clean.match(/^\/guias\/(area-[1-4])\/materias\/([a-z0-9-]+)\.pdf$/i);
+    if (unamSubjMatch) {
+        const areaId = unamSubjMatch[1].toLowerCase();
+        const subjId = unamSubjMatch[2].toLowerCase();
+        const catalog = getGuideCatalogForUniversity('unam');
+        const matchedArea = catalog.find((a) => a.id === areaId) || activeArea;
+        const subj = matchedArea?.subjects?.find((s) => s.id === subjId) || { id: subjId, name: subjId };
+        return {
+            id: `subj-${subj.id}`,
+            title: `${subj.name} · ${matchedArea?.shortBadge || areaId}`,
+            pdfUrl: clean,
+            fileName: `Guia_${areaId}_${subj.id}.pdf`,
+        };
+    }
+
+    const ipnAreaMatch = clean.match(/^\/guias\/(ipn-(?:iycfm|cmb|csa))\/Guia_Estudio_IPN_(?:IyCFM|CMB|CSA)\.pdf$/i);
+    if (ipnAreaMatch) {
+        const areaId = ipnAreaMatch[1].toLowerCase();
+        const catalog = getGuideCatalogForUniversity('ipn');
+        const matchedArea = catalog.find((a) => a.id === areaId) || null;
+        return {
+            id: 'guia-area',
+            title: `Guía del Área · ${matchedArea?.shortTitle || areaId}`,
+            pdfUrl: clean,
+            fileName: matchedArea?.pdfConfig?.guideFileName || `Guia_${areaId}.pdf`,
+            targetArea: matchedArea,
+        };
+    }
+
+    const ipnSubjMatch = clean.match(/^\/guias\/(ipn-(?:iycfm|cmb|csa))\/materias\/([a-z0-9-]+)\.pdf$/i);
+    if (ipnSubjMatch) {
+        const areaId = ipnSubjMatch[1].toLowerCase();
+        const subjId = ipnSubjMatch[2].toLowerCase();
+        const catalog = getGuideCatalogForUniversity('ipn');
+        const matchedArea = catalog.find((a) => a.id === areaId) || activeArea;
+        const subj = matchedArea?.subjects?.find((s) => s.id === subjId) || { id: subjId, name: subjId };
+        return {
+            id: `subj-${subj.id}`,
+            title: `${subj.name} · ${matchedArea?.shortBadge || areaId}`,
+            pdfUrl: clean,
+            fileName: `Guia_${areaId}_${subj.id}.pdf`,
+        };
+    }
+
+    return null;
 };
